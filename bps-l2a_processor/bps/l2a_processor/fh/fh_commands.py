@@ -12,6 +12,7 @@ FH commands
 
 from copy import deepcopy
 from datetime import datetime
+from itertools import combinations
 from pathlib import Path
 
 import bps.l2a_processor
@@ -28,6 +29,13 @@ from bps.l2a_processor.core.aux_pp2_2a import (
 from bps.l2a_processor.core.joborder_l2a import L2aJobOrder
 from bps.l2a_processor.core.translate_job_order import L2A_OUTPUT_PRODUCT_FH
 from bps.l2a_processor.fh import BPS_L2A_FH_PROCESSOR_NAME
+from bps.l2a_processor.fh.new_algo_utils import (
+    clip_coherence_modulus,
+    estimate_polinsar_rg_decor_phi0_from_slc_pair,
+    get_acquisition_pairs_3_6_days,
+    get_baseline_matrix_indices,
+    select_dual_baseline_coherences,
+)
 from bps.l2a_processor.l2a_common_functionalities import (
     averaging_windows_sizes,
     build_filtering_sparse_matrices,
@@ -64,6 +72,18 @@ from netCDF4 import Dataset
 from perseo_core.timing import PreciseDateTime
 
 LIGHTSPEED = 299792458
+
+# NEW FH ALGORITHM, TO DO: move the following flags and limits to AUX_PP2_2A.
+# The original behaviour is obtained with the three flags set to False.
+# True: PolInSAR ground phase correction (phi0) of the 3-day and 6-day coherences, independent from NEW_ALGORITHM_FLAG
+POLINSAR_GROUND_PHASE_CORRECTION_FLAG = False
+# True: family-based (3-day / 6-day) dual baseline selection; False: original selection of the min / max |kz| baselines
+NEW_ALGORITHM_FLAG = False
+# True: create <product_path>/debug_figs and write the debug figures and arrays
+DEBUG_FIGS_FLAG = False
+# Limits of the |kz| [rad/m] of the baselines valid for the family-based dual baseline selection (both excluded)
+BASELINE_PAIR_KZ_VALIDITY_LIMIT_MIN = 0.02
+BASELINE_PAIR_KZ_VALIDITY_LIMIT_MAX = 0.2
 
 
 class FH:
@@ -189,10 +209,12 @@ class FH:
             f"Terrain slopes correction {'enabled' if self.aux_pp2_2a.fh.correct_terrain_slopes_flag else 'disabled'} in AUX PP2 2A"
         )
 
+        # NEW ALGORITHM DEBUG, to be removed: folder of the debug figures, None means no debug output
+        debug_figs_dir = self.product_path.joinpath("debug_figs") if DEBUG_FIGS_FLAG else None
+
         (
             coherence_for_baseline_combinations,
             vertical_wavenumbers,  # Terrain corrected
-            inc_angle_terrain_corrected_rad,
             range_dem_slope_rad,
             resolution_rg,
             axis_az_subsampling_indexes,
@@ -222,6 +244,9 @@ class FH:
             self.aux_pp2_2a.fh.product_resolution,
             self.aux_pp2_2a.fh.upsampling_factor,
             self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits,
+            POLINSAR_GROUND_PHASE_CORRECTION_FLAG,
+            self.aux_pp2_2a.fh.spectral_decorrelation_compensation_flag,
+            debug_figs_dir,  # NEW ALGORITHM DEBUG, to be removed
         )
 
         forest_height, forest_height_quality, _ = forest_height_inversion(
@@ -229,7 +254,6 @@ class FH:
             resolution_rg,
             vertical_wavenumbers,
             range_dem_slope_rad,
-            inc_angle_terrain_corrected_rad,
             self.aux_pp2_2a.fh.residual_decorrelation,
             self.aux_pp2_2a.fh.vertical_reflectivity_default_profile,
             self.aux_pp2_2a.fh.vertical_reflectivity_option.value,
@@ -241,6 +265,8 @@ class FH:
             self.aux_pp2_2a.fh.spectral_decorrelation_compensation_flag,
             self.aux_pp2_2a.fh.correct_terrain_slopes_flag,
             self.aux_pp2_2a.fh.temporal_decorrelation_ground_to_volume_ratio,
+            NEW_ALGORITHM_FLAG,
+            debug_figs_dir,  # NEW ALGORITHM DEBUG, to be removed
         )
 
         bps_logger.info(
@@ -911,10 +937,12 @@ def coherence_estimation(
     product_resolution: float,
     upsampling_factor: int,
     vertical_wavenumber_valid_values_limits: MinMaxType,
+    polinsar_ground_phase_correction_flag: bool | None = False,
+    spectral_decorr_compensation_flag: bool | None = None,
+    save_dir: Path | None = None,  # NEW ALGORITHM DEBUG, to be removed
 ) -> tuple[
     np.ndarray,
     list[np.ndarray],
-    np.ndarray,
     np.ndarray,
     float,
     np.ndarray,
@@ -977,6 +1005,20 @@ def coherence_estimation(
         and also to perform the coherence averaging in radar coordinates
     upsampling_factor: int
         Upsampling factor for covariance, in azimuth and range directions
+    vertical_wavenumber_valid_values_limits: MinMaxType,
+        min and max values of valid vertical wavenumbers, values outside will be masked out
+    polinsar_ground_phase_correction_flag: bool | None = False,
+        New FH algorithm, flag to enable the PolInSAR ground phase correction:
+        a ground phase screen phi0 is estimated for each 3-day and 6-day acquisition pair and applied to the
+        coherences of the same pairs.
+        If enabled, the vertical wavenumbers out of limits are discarded at the end of the function,
+        so that they are intact when phi0 is estimated
+    spectral_decorr_compensation_flag: bool | None = None,
+        New FH algorithm, flag to apply the spectral decorrelation compensation to the computed phase screens
+        (used only if polinsar_ground_phase_correction_flag = True)
+    save_dir: Path | None = None,
+        New FH algorithm, debug only (to be removed): folder where the debug figures are saved,
+        None to disable them
 
     Returns
     -------
@@ -991,9 +1033,6 @@ def coherence_estimation(
     vertical_wavenumber_list: List[np.ndarray]
         M vertical Wavenumbers, terrain corrected and interpolated on the choerence output grid
         Each of dimensions [N_az_coherence x N_rg_coherence]
-    terrain_corrected_incidence_angle_rad: np.ndarray
-        Incidence angle[rad], terrain corrected with the slope application, and interpolated
-        on the choerence output grid; dimensions [N_az_coherence x N_rg_coherence]
     terrain_slope_rad
         Terrain slope [rad] interpolated on the choerence output grid;
         dimensions [N_az_coherence x N_rg_coherence]
@@ -1028,8 +1067,9 @@ def coherence_estimation(
 
     resolution_rg = LIGHTSPEED / (2 * b_rg)
 
-    decimation_factor_rg = np.ceil(averaging_window_size_rg / upsampling_factor).astype(np.uint8)
-    decimation_factor_az = np.ceil(averaging_window_size_az / upsampling_factor).astype(np.uint8)
+    decimation_factor_rg = int(np.ceil(averaging_window_size_rg / upsampling_factor))
+    decimation_factor_az = int(np.ceil(averaging_window_size_az / upsampling_factor))
+
     bps_logger.info(f"    decimation factor used in range direction: {decimation_factor_rg}")
     bps_logger.info(f"    decimation factor used in azimuth direction: {decimation_factor_az}")
 
@@ -1074,10 +1114,14 @@ def coherence_estimation(
     bps_logger.info("    normalization, covariance to correlation")
     mbmp_coherence, mbmp_coherence_diag = covariance_4d_to_correlation_4d(mbmp_covariance)
 
-    # From current 9x9 coherence matrix,
-    # get the three 3x3 entries down the diagonal,
-    # one for each baseline combination, in the order 01,02,12
-    coherence_for_baseline_combinations = extract_coherence_for_baseline_combinations(mbmp_coherence, num_imms)
+    # NEW ALGORITHM: the order of the following steps is changed, because the phi0 screens need the vertical
+    # wavenumbers (intact, and on the coherence grid) and must be applied before the SNR decorrelation compensation:
+    #   1. vertical wavenumbers terrain correction and, without phi0 correction, discarding of the vertical wavenumbers out of limits
+    #   2. preliminary interpolation of the LUTs on the coherence grid
+    #   3. estimation of the phi0 screens (only with phi0 correction)
+    #   4. coherence of the baseline combinations, application of the phi0 screens (only with phi0 correction)
+    #   5. SNR decorrelation compensation
+    #   6. discarding of the vertical wavenumbers out of limits (only with phi0 correction)
 
     # Vertical wavenumbers terrain correction
     bps_logger.info("    vertical wavenumbers terrain correction")
@@ -1089,58 +1133,14 @@ def coherence_estimation(
             wavenumber_curr * np.sin(incidence_angle_rad) / np.sin(incidence_angle_rad - terrain_slope_rad)
         )
 
-    if snr_decorr_compensation_flag:
-        bps_logger.info("    applying SNR decorrelation compensation, as from AUX PP2 2A configuration")
-
-        coherence_for_baseline_combinations = snr_decorrelation_compensation(
-            coherence_for_baseline_combinations,
-            mbmp_coherence_diag,
-            scs_axis_az_s[axis_az_subsampling_indexes],
-            scs_axis_sr_s[axis_rg_subsampling_indexes],
-            denoising_pol_list,
-            sigma_nought_list,
-            lut_axis_az_s,
-            lut_axis_sr_s,
-        )
-    else:
-        bps_logger.info("    SNR decorrelation compensation disabled, as from AUX PP2 2A configuration")
+    # Retro-compatibility with the original code, kept bit-exact:
+    # Original behaviour: the vertical wavenumbers out of the AUX PP2 2A limits are discarded here, on the LUT grid,
+    # before the interpolation on the coherence grid
+    if not polinsar_ground_phase_correction_flag:
+        _discard_out_of_range_wavenumbers(vertical_wavenumber_list, vertical_wavenumber_valid_values_limits)
 
     # Preliminary LUTs interpolation
     # Preliminary interpolation: wavenumbers
-    bps_logger.info(
-        f"    discarding vertical wavenumber values out of AUX PP2 2A limits [{vertical_wavenumber_valid_values_limits.min}, {vertical_wavenumber_valid_values_limits.max}] [rad/m]:"
-    )  # this is done inside the for cycles above
-    for idx_acq in range(len(vertical_wavenumber_list)):
-        # Moved here this check, first it was in height estimation cycle
-
-        num_removed_pixels = 0
-        if not np.nanmean(np.abs(vertical_wavenumber_list[idx_acq])) < 0.00001:  # searching the reference
-            # The reference acquisition having all zero wavenumbers should not be passed through here to avoid discarding all values
-            num_removed_pixels = np.sum(
-                np.logical_or(
-                    np.abs(vertical_wavenumber_list[idx_acq]) < vertical_wavenumber_valid_values_limits.min,
-                    np.abs(vertical_wavenumber_list[idx_acq]) > vertical_wavenumber_valid_values_limits.max,
-                )
-            )
-
-            # Update vertical_wavenumber_list[idx_acq], setting to NaN all values < of the min (in abs)
-            vertical_wavenumber_list[idx_acq] = np.where(
-                np.abs(vertical_wavenumber_list[idx_acq]) < vertical_wavenumber_valid_values_limits.min,
-                np.nan,
-                vertical_wavenumber_list[idx_acq],
-            )
-
-            # Update vertical_wavenumber_list[idx_acq], setting to NaN all values > of the max (in abs)
-            vertical_wavenumber_list[idx_acq] = np.where(
-                np.abs(vertical_wavenumber_list[idx_acq]) > vertical_wavenumber_valid_values_limits.max,
-                np.nan,
-                vertical_wavenumber_list[idx_acq],
-            )
-
-        bps_logger.warning(
-            f"        {num_removed_pixels / vertical_wavenumber_list[idx_acq].size * 100:2.3f}% of vertical wavenumbers pixels removed for acquisition {idx_acq + 1} of {len(vertical_wavenumber_list)}"
-        )
-
     if not (
         len(axis_az_subsampling_indexes) == vertical_wavenumber_list[0].shape[0]
         and len(axis_rg_subsampling_indexes) == vertical_wavenumber_list[0].shape[1]
@@ -1188,6 +1188,99 @@ def coherence_estimation(
             scs_axis_sr_s[axis_rg_subsampling_indexes],
         )[0]  # function works with lists
 
+    # NEW ALGORITHM, PolInSAR ground phase correction: estimate the ground phase screen phi0 of each 3-day and 6-day
+    # acquisition pair. It is done here, after the interpolation of the LUTs, because phi0 is on the coherence grid
+    if polinsar_ground_phase_correction_flag:
+        phi0_list = []
+        # All the acquisition pairs [i, j] at 3 and 6 days distance: phi0_list is index-aligned with this list
+        acquisition_pairs_3_6_days = get_acquisition_pairs_3_6_days(num_imms)
+        bps_logger.info(
+            f"NEW ALGO DEBUG: Estimation of PolInSAR Ground Screens for each 3 and 6 days acquisition pairs {acquisition_pairs_3_6_days}"
+        )
+        if spectral_decorr_compensation_flag:
+            bps_logger.info(
+                "    NEW ALGO DEBUG:  applying spectral decorrelation compensation, to PolInSAR Ground Screens, as from AUX PP2 2A configuration"
+            )
+        hh_idx, xp_idx, vv_idx = 0, 1, 2  # order of the polarizations in scs_pol_list
+        for i, j in acquisition_pairs_3_6_days:
+            bps_logger.info(f"    NEW ALGO DEBUG: Estimation Ground Screens for pair {[i, j]}")
+
+            kz_ij = vertical_wavenumber_list[i] - vertical_wavenumber_list[j]
+            rg_deco = (
+                range_decorrelation_factor_computation(kz_ij, resolution_rg)
+                if spectral_decorr_compensation_flag
+                else None
+            )
+
+            phi0_list.append(
+                estimate_polinsar_rg_decor_phi0_from_slc_pair(
+                    scs_pol_list[hh_idx][i],  # slc1_hh,
+                    scs_pol_list[xp_idx][i],  # slc1_xp,
+                    scs_pol_list[vv_idx][i],  # slc1_vv,
+                    scs_pol_list[hh_idx][j],  # slc2_hh,
+                    scs_pol_list[xp_idx][j],  # slc2_xp,
+                    scs_pol_list[vv_idx][j],  # slc2_vv,
+                    kz_ij,
+                    rg_decor=rg_deco,
+                    fa_normalized=fa_normalized,
+                    fr_normalized_transposed=fr_normalized_transposed,
+                    num_az_subsampled=num_az_subsampled,
+                    num_rg_subsampled=num_rg_subsampled,
+                    save_dir=save_dir.joinpath(f"pair_{i}_{j}") if save_dir is not None else None,
+                )[0],  # append only phi0 output
+            )
+
+        if save_dir is not None:  # NEW ALGORITHM DEBUG, to be removed
+            from bps.l2a_processor.fh.new_algo_debug_plots import save_phi0_screens
+
+            save_phi0_screens(phi0_list, acquisition_pairs_3_6_days, save_dir)
+        # NEW ALGORITHM DEBUG END
+
+    # From current 9x9 coherence matrix,
+    # get the three 3x3 entries down the diagonal,
+    # one for each baseline combination, in the order 01,02,12
+    coherence_for_baseline_combinations = extract_coherence_for_baseline_combinations(mbmp_coherence, num_imms)
+
+    # NEW ALGORITHM, PolInSAR ground phase correction: rotate the coherences of the 3-day and 6-day pairs by -phi0
+    # (the other baseline combinations are left unchanged). It can be used also with the original algorithm.
+    if polinsar_ground_phase_correction_flag:
+        bps_logger.info(
+            f"NEW ALGO DEBUG: Apply PolInSAR Ground Screens for each 3 and 6 days acquisition pairs {acquisition_pairs_3_6_days}"
+        )
+        matrix_indices = get_baseline_matrix_indices(num_imms, acquisition_pairs_3_6_days)
+        target_shape = coherence_for_baseline_combinations.shape[-2:]  # Only (N_az, N_rg), not all 4 dims
+        for phi0_idx, matrix_idx in enumerate(matrix_indices):
+            bps_logger.info(f"    Apply PolInSAR Ground Screens {phi0_idx}, matrix idx {matrix_idx}")
+            phi0_ij = phi0_list[phi0_idx]
+            if phi0_ij.shape != target_shape:
+                raise ValueError(f"phi0 screen {phi0_ij.shape} and coherence {target_shape} are not on the same grid")
+
+            # Rotation tested correctly with the minus sign. The pixels without phi0 (NaN) are set to zero
+            rotated = coherence_for_baseline_combinations[:, :, matrix_idx, :, :] * np.exp(-1j * phi0_ij)
+            rotated[~np.isfinite(rotated)] = 0
+            coherence_for_baseline_combinations[:, :, matrix_idx, :, :] = clip_coherence_modulus(rotated)
+
+    # SNR decorrelation compensation, after the phi0 correction
+    if snr_decorr_compensation_flag:
+        bps_logger.info("    applying SNR decorrelation compensation, as from AUX PP2 2A configuration")
+        coherence_for_baseline_combinations = snr_decorrelation_compensation(
+            coherence_for_baseline_combinations,
+            mbmp_coherence_diag,
+            scs_axis_az_s[axis_az_subsampling_indexes],
+            scs_axis_sr_s[axis_rg_subsampling_indexes],
+            denoising_pol_list,
+            sigma_nought_list,
+            lut_axis_az_s,
+            lut_axis_sr_s,
+        )
+    else:
+        bps_logger.info("    SNR decorrelation compensation disabled, as from AUX PP2 2A configuration")
+
+    # With the phi0 correction the vertical wavenumbers must be intact until phi0 has been estimated and applied,
+    # so the discarding of the ones out of limits is done here; without the phi0 correction it is done above
+    if polinsar_ground_phase_correction_flag:
+        _discard_out_of_range_wavenumbers(vertical_wavenumber_list, vertical_wavenumber_valid_values_limits)
+
     bps_logger.info(
         f"    final coherence dimensions: azimuth {coherence_for_baseline_combinations.shape[3]} pixels, range {coherence_for_baseline_combinations.shape[4]} pixels"
     )
@@ -1197,7 +1290,6 @@ def coherence_estimation(
     return (
         coherence_for_baseline_combinations,
         vertical_wavenumber_list,
-        incidence_angle_rad - terrain_slope_rad,
         terrain_slope_rad,
         resolution_rg,
         axis_az_subsampling_indexes,
@@ -1433,17 +1525,17 @@ def snr_decorrelation_compensation(
         dtype=type(coherence_for_baseline_combinations[0, 0, 0, 0, 0]),
     )
     # mbmp_coherence_diag contains
-    # [M0_P0, M0_P1, M0_P2, M1_P0, M1_P1, M1_P2, M2_P0, M2_P1, M2_P2]
+    # [M0_P0, M0_P1, M0_P2, M1_P0, M1_P1, M1_P2, M2_P0, M2_P1, M2_P2] # OLD, not true if M>3
     for idx_acq in range(num_imms):
         for idx_pol, denoising_acq_list in enumerate(denoising_pol_list):
             snr[idx_pol, idx_acq, :, :] = (
-                mbmp_coherence_diag[:, :, idx_acq * num_imms + idx_pol] * sigma_nought_list[idx_acq]
+                mbmp_coherence_diag[:, :, idx_acq * num_pols + idx_pol] * sigma_nought_list[idx_acq]
                 - denoising_acq_list[idx_acq]
             ) / denoising_acq_list[idx_acq]
 
     # Compute Gamma SNR, for each polarization and for each baseline combination
     # Than apply the Gamma SNR to the mbmp_coherence
-    num_baselines_combinations = int((num_imms * (num_imms - 1)) / 2)  # result is 1 or 3
+    # num_baselines_combinations = int((num_imms * (num_imms - 1)) / 2)  # result is 1 or 3
 
     # Considering this M x M matrix (mbmp):
     #      m=0 m=1 m=2
@@ -1456,7 +1548,9 @@ def snr_decorrelation_compensation(
     # combination [0,2] extracts entry "2" PxP sub matrix
     # combination [1,2] extracts entry "5" PxP sub matrix
     # Similar explanation in case of M=2
-    baselines_combinations = [[0, 1], [0, 2], [1, 2]] if num_baselines_combinations == 3 else [[0, 1]]
+    # baselines_combinations = [[0, 1], [0, 2], [1, 2]] if num_baselines_combinations == 3 else [[0, 1]]
+    baselines_combinations = list(combinations(range(num_imms), 2))  # FIX for compatibility with M>3
+
     eps = 1.0e-010  # to avoid divide by zero
     for idx_pol_p in range(num_pols):
         for idx_pol_q in range(num_pols):
@@ -1495,7 +1589,6 @@ def forest_height_inversion(
     resolution_rg: float,
     vertical_wavenumbers_terrain_corrected: list[np.ndarray],
     terrain_slope_rad: np.ndarray,
-    inc_angle_terrain_corrected_rad: np.ndarray,
     residual_decorrelation: float,
     vertical_reflectivity_default_profile: np.ndarray,
     vertical_reflectivity_option: str,
@@ -1507,6 +1600,8 @@ def forest_height_inversion(
     spectral_decorr_compensation_flag: bool,
     correct_terrain_slopes_flag: bool,
     temp_decorr_gv_ratio: float,
+    new_algorithm_flag: bool,
+    save_dir: Path | None = None,  # NEW ALGORITHM DEBUG, to be removed
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Forest Height inversion
@@ -1529,9 +1624,6 @@ def forest_height_inversion(
         already interpolated over the N_az_coherence x N_rg_coherence dimensions
     terrain_slope_rad: np.ndarray,
         Terrain slope [rad]
-        already interpolated over the N_az_coherence x N_rg_coherence dimensions
-    inc_angle_terrain_corrected_rad: np.ndarray,
-        Incidence angle, terrain corrected with the slope [rad] and
         already interpolated over the N_az_coherence x N_rg_coherence dimensions
     residual_decorrelation: float
         Residual non-volumetric decorrelation to be used in error model computation
@@ -1560,6 +1652,13 @@ def forest_height_inversion(
     temp_decorr_gv_ratio: float
         Ratio of temporal decorrelation between ground and volume (0.0 means no temporal decorrelation for ground,
         while 1.0 means ground and volume are equally impacted by temporal decorrelation)
+    new_algorithm_flag: bool
+        New FH algorithm, flag to enable the family-based dual baseline selection (best 3-day and best 6-day
+        baseline of each pixel) instead of the selection of the baselines with minimum and maximum |kz|
+        (used only with the dual baseline model inversion)
+    save_dir: Path | None = None,
+        New FH algorithm, debug only (to be removed): folder where the debug figures are saved,
+        None to disable them
 
     Returns
     -------
@@ -1624,33 +1723,21 @@ def forest_height_inversion(
         residual_decorrelation,
     )
 
-    # Initializations, than call the height estimation core (single or dual baseline)
-
-    # compute wavenumber differences for each baseline combination
-    # from here, each matrix is a matrix [num_imm, num_az, num_rg]
+    # Modified from the original algorithm, to be generic for any number of acquisitions M: a baseline for each
+    # combination of two acquisitions, in the order of itertools.combinations(range(M), 2)
     num_imms = len(vertical_wavenumbers_terrain_corrected)
-    if num_imms == 3:
-        vertical_wavenumbers_stacked = np.stack(
-            (
-                vertical_wavenumbers_terrain_corrected[0] - vertical_wavenumbers_terrain_corrected[1],
-                vertical_wavenumbers_terrain_corrected[0] - vertical_wavenumbers_terrain_corrected[2],
-                vertical_wavenumbers_terrain_corrected[1] - vertical_wavenumbers_terrain_corrected[2],
-            ),
-            axis=0,
-        )
-    elif num_imms == 2:
-        # Maintain the shape as NumBaselines x Naz x Nrg even if first dim is "1"
-        vertical_wavenumbers_stacked = np.zeros(
-            (
-                1,
-                vertical_wavenumbers_terrain_corrected[0].shape[0],
-                vertical_wavenumbers_terrain_corrected[0].shape[1],
-            ),
-            dtype=np.float32,
-        )
-        vertical_wavenumbers_stacked[0, :, :] = (
-            vertical_wavenumbers_terrain_corrected[0] - vertical_wavenumbers_terrain_corrected[1]
-        )
+    vertical_wavenumbers_stacked = np.stack(
+        [
+            vertical_wavenumbers_terrain_corrected[i] - vertical_wavenumbers_terrain_corrected[j]
+            for i, j in combinations(range(num_imms), 2)
+        ],
+        axis=0,
+    )
+    if num_imms == 2 or new_algorithm_flag:
+        # Retro-compatibility with the original code, kept bit-exact: the original algorithm casts to float32
+        # only for M=2 (the M=3 stack keeps the input dtype). Can be removed once non-regression tests against
+        # the original algorithm are no longer needed.
+        vertical_wavenumbers_stacked = vertical_wavenumbers_stacked.astype(np.float32)
 
     # no data values mask, to skip computations where not needed
     nan_mask = np.logical_or(
@@ -1667,9 +1754,9 @@ def forest_height_inversion(
         bps_logger.info("    applying spectral decorrelation compensation, as from AUX PP2 2A configuration")
         optimized_coherence_mat = range_decorrelation_compensation(
             optimized_coherence_mat,
-            vertical_wavenumbers_stacked,
-            inc_angle_terrain_corrected_rad,
-            resolution_rg,
+            range_decorrelation_factor_computation(
+                vertical_wavenumbers_stacked, resolution_rg
+            ),  # now is a function, valid for new and origina, algorithms
         )
     else:
         bps_logger.info("    spectral decorrelation compensation disabled, as from AUX PP2 2A configuration")
@@ -1683,28 +1770,61 @@ def forest_height_inversion(
     )
 
     if model_inversion == "dual":
-        # Automatic baseline selection: select 2 baselines, min and max
-        idx_sort = np.argsort(np.abs(vertical_wavenumbers_stacked), axis=0)
-        vertical_wavenumber_min_mat = np.take_along_axis(
-            vertical_wavenumbers_stacked, (idx_sort[0, :, :])[np.newaxis, :], axis=0
-        )[0]
-        vertical_wavenumber_max_mat = np.take_along_axis(
-            vertical_wavenumbers_stacked, (idx_sort[-1, :, :])[np.newaxis, :], axis=0
-        )[0]
-        coherence_kz_min_mat = np.take_along_axis(optimized_coherence_mat, (idx_sort[0, :, :])[np.newaxis, :], axis=0)[
-            0
-        ]
-        coherence_kz_max_mat = np.take_along_axis(optimized_coherence_mat, (idx_sort[-1, :, :])[np.newaxis, :], axis=0)[
-            0
-        ]
+        if not new_algorithm_flag:
+            # Automatic baseline selection: select 2 baselines, min and max
+            idx_sort = np.argsort(np.abs(vertical_wavenumbers_stacked), axis=0)
+            vertical_wavenumber_min_mat = np.take_along_axis(
+                vertical_wavenumbers_stacked, (idx_sort[0, :, :])[np.newaxis, :], axis=0
+            )[0]
+            vertical_wavenumber_max_mat = np.take_along_axis(
+                vertical_wavenumbers_stacked, (idx_sort[-1, :, :])[np.newaxis, :], axis=0
+            )[0]
+            coherence_kz_min_mat = np.take_along_axis(
+                optimized_coherence_mat, (idx_sort[0, :, :])[np.newaxis, :], axis=0
+            )[0]
+            coherence_kz_max_mat = np.take_along_axis(
+                optimized_coherence_mat, (idx_sort[-1, :, :])[np.newaxis, :], axis=0
+            )[0]
+        else:
+            # NEW ALGORITHM: family-based dual baseline selection. For each pixel, the best coherence of the 3-day
+            # family and of the 6-day family are selected, among the baselines with valid |kz|, and sorted by |kz|
+            # (see select_dual_baseline_coherences)
+            (
+                coherence_kz_min_mat,
+                coherence_kz_max_mat,
+                vertical_wavenumber_min_mat,
+                vertical_wavenumber_max_mat,
+                _,  # pairs selected in each pixel: logged and plotted inside select_dual_baseline_coherences
+            ) = select_dual_baseline_coherences(
+                optimized_coherence_mat,
+                vertical_wavenumbers_stacked,
+                num_imms,
+                kz_min=BASELINE_PAIR_KZ_VALIDITY_LIMIT_MIN,
+                kz_max=BASELINE_PAIR_KZ_VALIDITY_LIMIT_MAX,
+                use_kz_mask=True,
+                save_dir=save_dir,
+            )
+
+            # The selection already skips NaN coherences/wavenumbers pair by pair: a NaN in one baseline
+            # must not discard the pixel. Pixels without a valid pair in a family are masked below (kz == 0)
+            nan_mask = np.zeros_like(nan_mask)
 
         # New, update nan_mask considering also vertical_wavenumber_min_mat and vertical_wavenumber_max_mat
         nan_mask = nan_mask | (vertical_wavenumber_min_mat == 0) | (vertical_wavenumber_max_mat == 0)
+
+        # ---------------------------------------------------
+        # From here, original and new algorithm are identical:
 
         # ratio between wavenumbers
         wavenumbers_ratio_mat = vertical_wavenumber_min_mat / vertical_wavenumber_max_mat
         # put no data values to nan here, to avoid carring the no data mask
         wavenumbers_ratio_mat[nan_mask] = np.nan
+
+        if save_dir is not None:  # NEW ALGORITHM DEBUG, to be removed
+            from bps.l2a_processor.fh.new_algo_debug_plots import plot_wavenumbers_ratio_mat
+
+            plot_wavenumbers_ratio_mat(wavenumbers_ratio_mat, save_dir)
+        # NEW ALGORITHM DEBUG END
 
         # find minimum position for each range, azimuth pixel
         min_pos_mat = np.zeros(wavenumbers_ratio_mat.shape, dtype=np.uint8)
@@ -1728,6 +1848,12 @@ def forest_height_inversion(
         forest_height_debug = None
 
     elif model_inversion == "single":
+        if new_algorithm_flag:
+            # a single baseline has nothing to select: the family-based selection does not apply
+            bps_logger.warning(
+                "    new dual baseline selection not applicable to single baseline inversion: using the standard one"
+            )
+
         height_mat = np.zeros(vertical_wavenumbers_stacked.shape, dtype=np.float32)
         quality_mat = np.zeros(vertical_wavenumbers_stacked.shape, dtype=np.float32)
         for idx_baseline in range(vertical_wavenumbers_stacked.shape[0]):
@@ -1950,9 +2076,7 @@ def compute_lut_kh_mu_tempdec(
 
     # Linear sampling of LUT MU axis
     lut_mu_axis = np.linspace(
-        ground_to_volume_ratio_range.min,
-        ground_to_volume_ratio_range.max,
-        ground_to_volume_ratio_range.num,
+        ground_to_volume_ratio_range.min, ground_to_volume_ratio_range.max, ground_to_volume_ratio_range.num
     )
 
     height_axis_n_samples = len(profile)
@@ -2230,11 +2354,38 @@ def polarimetric_optimization(
     return np.trace(coherence_for_baseline_combinations, axis1=0, axis2=1) / 3  # = optimized_coherence
 
 
+def range_decorrelation_factor_computation(
+    vertical_wavenumber_mat: np.ndarray,
+    resolution_rg: float,
+) -> np.ndarray:
+    """
+    Range decorrelation compensation factor computation (not for error model computation) (3.8)
+    See also: range_decorrelation_compensation
+
+    Parameters
+    ----------
+    vertical_wavenumber_mat: np.ndarray
+        vertical wavenumber, for all the baseline combinations
+        dimensions [N x num_az x num_rg] or [N,]
+    resolution_rg: float
+        Slant range resolution [m]
+
+    Returns
+    -------
+    rg_deco: np.ndarray
+        range decorrelation coherence compensation factor
+    """
+
+    # Removed from here the incidence angle cosine therm:
+    # this deviated from the theory but more consistent with empirically determined Kz critical
+    rg_deco = 1 - np.abs(resolution_rg / (2 * np.pi / vertical_wavenumber_mat))
+
+    return rg_deco
+
+
 def range_decorrelation_compensation(
     optimized_coherence_mat: np.ndarray,
-    vertical_wavenumber_mat: np.ndarray,
-    inc_angle_terrain_corrected_rad: float,
-    resolution_rg: float,
+    rg_deco: np.ndarray,
 ) -> np.ndarray:
     """
     Range decorrelation compensation (not for error model computation) (3.8)
@@ -2243,14 +2394,8 @@ def range_decorrelation_compensation(
     ----------
     optimized_coherence_mat: np.ndarray
         dimensions [P x num_az x num_rg] or [P,]
-    vertical_wavenumber_mat: np.ndarray
-        vertical wavenumber, for all the baseline combinations
-        dimensions [N x num_az x num_rg] or [N,]
-    inc_angle_terrain_corrected_rad: float
-        Incidence angle, terrain corrected with the slope [rad],
-        for the current azimuth and range
-    resolution_rg: float
-        Slant range resolution [m]
+    rg_deco: np.ndarray
+        range decorrelation coherence compensation factor
 
     Returns
     -------
@@ -2258,8 +2403,57 @@ def range_decorrelation_compensation(
         range decorrelation compensated coherence
     """
 
-    # Removed from here the incidence angle cosine therm:
-    # this deviated from the theory but more consistent with empirically determined Kz critical
-    rg_deco = 1 - np.abs(resolution_rg / (2 * np.pi / vertical_wavenumber_mat))
-
     return optimized_coherence_mat / rg_deco
+
+
+def _discard_out_of_range_wavenumbers(
+    vertical_wavenumber_list: list[np.ndarray],
+    vertical_wavenumber_valid_values_limits: MinMaxType,
+) -> None:
+    """
+    Discard the vertical wavenumbers out of the AUX PP2 2A limits
+
+    Set to NaN (in place, element by element of the list) the vertical wavenumbers whose absolute value is out of the
+    AUX PP2 2A limits. The reference acquisition (all zero wavenumbers) is skipped.
+
+    Parameters
+    ----------
+    vertical_wavenumber_list: list[np.ndarray]
+        M vertical wavenumbers, one for each acquisition, each of dimensions [N_az x N_rg]; the items of the list are
+        replaced in place
+    vertical_wavenumber_valid_values_limits: MinMaxType
+        min and max values of valid vertical wavenumbers (in absolute value) [rad/m], values outside will be masked out
+    """
+    bps_logger.info(
+        f"    discarding vertical wavenumber values out of AUX PP2 2A limits [{vertical_wavenumber_valid_values_limits.min}, {vertical_wavenumber_valid_values_limits.max}] [rad/m]:"
+    )  # this is done inside the for cycles above
+    for idx_acq in range(len(vertical_wavenumber_list)):
+        # Moved here this check, first it was in height estimation cycle
+
+        num_removed_pixels = 0
+        if not np.nanmean(np.abs(vertical_wavenumber_list[idx_acq])) < 0.00001:  # searching the reference
+            # The reference acquisition having all zero wavenumbers should not be passed through here to avoid discarding all values
+            num_removed_pixels = np.sum(
+                np.logical_or(
+                    np.abs(vertical_wavenumber_list[idx_acq]) < vertical_wavenumber_valid_values_limits.min,
+                    np.abs(vertical_wavenumber_list[idx_acq]) > vertical_wavenumber_valid_values_limits.max,
+                )
+            )
+
+            # Update vertical_wavenumber_list[idx_acq], setting to NaN all values < of the min (in abs)
+            vertical_wavenumber_list[idx_acq] = np.where(
+                np.abs(vertical_wavenumber_list[idx_acq]) < vertical_wavenumber_valid_values_limits.min,
+                np.nan,
+                vertical_wavenumber_list[idx_acq],
+            )
+
+            # Update vertical_wavenumber_list[idx_acq], setting to NaN all values > of the max (in abs)
+            vertical_wavenumber_list[idx_acq] = np.where(
+                np.abs(vertical_wavenumber_list[idx_acq]) > vertical_wavenumber_valid_values_limits.max,
+                np.nan,
+                vertical_wavenumber_list[idx_acq],
+            )
+
+        bps_logger.warning(
+            f"        {num_removed_pixels / vertical_wavenumber_list[idx_acq].size * 100:2.3f}% of vertical wavenumbers pixels removed for acquisition {idx_acq + 1} of {len(vertical_wavenumber_list)}"
+        )
