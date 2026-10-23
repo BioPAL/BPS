@@ -29,9 +29,12 @@ functions of ``new_algo_debug_plots.py``, which is imported lazily (matplotlib i
 All the debug code can be removed by deleting the blocks marked with ``NEW ALGORITHM DEBUG``.
 """
 
-from itertools import combinations
+import math
+from concurrent.futures import ThreadPoolExecutor
+from itertools import combinations, pairwise
 from pathlib import Path
 
+import numba as nb
 import numpy as np
 from bps.common import bps_logger
 from scipy.sparse import spmatrix
@@ -45,6 +48,21 @@ _EPS = 1e-8
 
 # Nominal interval between two consecutive acquisitions of the stack [days]
 _ACQUISITION_REPEAT_DAYS = 3
+
+# The phi0 estimation of a pair is done in tiles of consecutive azimuth lines of the coherence grid, so that the SLC
+# level temporaries (Pauli vectors, products) exist only for a few lines at a time (see _phi0_tile_limits()).
+# A tile covers about _PHI0_TILE_SLC_PIXELS pixels of the SLCs: smaller tiles fit better the caches of the processor,
+# larger ones repeat less the SLC level work on the lines shared by the averaging windows of adjacent tiles. This
+# overlap is at most _PHI0_TILE_MAX_OVERLAP times the SLC lines of a tile (the tile is longer, if needed). The tiles
+# must not be too small either: the product planes of a tile must stay above the 256 KiB below which numpy computes
+# the products of the Pauli channels in a different way (see multilook_pauli_covariance_blocks()), so every tile covers
+# at least _PHI0_TILE_MIN_SLC_PIXELS pixels of the SLCs (1 MiB of complex64 pixels).
+_PHI0_TILE_SLC_PIXELS = 1 << 19
+_PHI0_TILE_MAX_OVERLAP = 0.4
+_PHI0_TILE_MIN_SLC_PIXELS = 1 << 17
+
+# Complex64 items allocated after the data of a Pauli vector (see _pauli_vector())
+_PAULI_PADDING_ITEMS = 8
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -275,12 +293,96 @@ def compute_ground_phase(coh_phamax: np.ndarray, coh_phamin: np.ndarray) -> np.n
 def _pauli_vector(hh: np.ndarray, xp: np.ndarray, vv: np.ndarray) -> np.ndarray:
     """
     Pauli scattering vector (HH + VV, HH - VV, 2 * XP) / sqrt(2), as complex64, in the last axis
+
+    The array is allocated with some unused items after its data. In numpy 1.25 and 1.26 the product of a channel of
+    this array (a strided operand) by another array is computed with the fast SIMD loop only if, in its overlap check,
+    the range [start, start + stride * length) of the strided operand does not contain the output: that range exceeds
+    the end of the last channels by up to 24 bytes, so an output allocated right after the Pauli vector (it happens with
+    the small arrays of the tiles) would be computed with the slower scalar loop, whose rounding of the last bit of the
+    result is different. The padding keeps any other array out of that range. It does not change the values.
     """
-    pauli = np.zeros(hh.shape + (_NUM_POLS,), dtype=np.complex64)
+    shape = hh.shape + (_NUM_POLS,)
+    size = math.prod(shape)
+    pauli = np.zeros(size + _PAULI_PADDING_ITEMS, dtype=np.complex64)[:size].reshape(shape)
     pauli[..., 0] = (hh + vv) / np.sqrt(2)
     pauli[..., 1] = (hh - vv) / np.sqrt(2)
     pauli[..., 2] = (2 * xp) / np.sqrt(2)
     return pauli
+
+
+@nb.njit(nogil=True, cache=True)
+def _filter_rows(
+    plane, fa_indptr, fa_indices, fa_data, first_row, last_row, plane_first_slc_row, fr_indptr, fr_indices, fr_data, out
+):
+    """
+    Azimuth and slant range averaging of a complex plane, for the rows [first_row, last_row) of the multilooked grid
+
+    It computes ``(fa @ plane @ fr_t)[first_row:last_row]``, with fa and fr_t the sparse averaging matrices, and it
+    does it with the same floating point operations that scipy performs on the CSR (fa) and CSC (fr_t) matrices
+    multiplied by a complex64 matrix: the weights are summed in their stored order into float64 accumulators (first the
+    azimuth weights, then the slant range ones), without fused multiply-add, and the result is rounded to complex64 at
+    the end. The output is therefore bit-identical to the one of the scipy products, for finite values (the non finite
+    values are propagated to the same output pixels), but it is computed without the temporary full-size complex128
+    matrices, and without the SLC-sized sparse matrix products.
+
+    Parameters
+    ----------
+    plane: np.ndarray
+        float32 array [N_rows x 2 * N_rg], real and imaginary parts interleaved (a complex64 plane viewed as float32);
+        row 0 is the SLC row plane_first_slc_row, so that only the SLC rows needed by the output rows are required
+    fa_indptr, fa_indices, fa_data: np.ndarray
+        CSR arrays of the azimuth averaging matrix (float64 weights)
+    first_row, last_row: int
+        Rows of the multilooked grid to compute
+    plane_first_slc_row: int
+        SLC row (column index of fa) corresponding to the first row of plane
+    fr_indptr, fr_indices, fr_data: np.ndarray
+        CSR arrays of the transposed slant range averaging matrix (i.e. the CSC arrays of fr_normalized_transposed)
+    out: np.ndarray
+        complex64 array [last_row - first_row x N_rg_subsampled], output (it can be a strided view)
+    """
+    num_values = plane.shape[1]
+    azimuth_averaged = np.empty(num_values, np.float64)
+    for row in range(first_row, last_row):
+        for k in range(num_values):
+            azimuth_averaged[k] = 0.0
+        for jj in range(fa_indptr[row], fa_indptr[row + 1]):
+            weight = fa_data[jj]
+            slc_row = fa_indices[jj] - plane_first_slc_row
+            for k in range(num_values):
+                azimuth_averaged[k] += weight * plane[slc_row, k]
+        for col in range(out.shape[1]):
+            real = 0.0
+            imag = 0.0
+            for kk in range(fr_indptr[col], fr_indptr[col + 1]):
+                weight = fr_data[kk]
+                slc_col = fr_indices[kk]
+                real += weight * azimuth_averaged[2 * slc_col]
+                imag += weight * azimuth_averaged[2 * slc_col + 1]
+            out[row - first_row, col] = np.complex64(complex(real, imag))
+
+
+def _averaging_filter_arrays(
+    fa_normalized: spmatrix, fr_normalized_transposed: spmatrix
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    CSR arrays (indptr, indices, float64 data) of the azimuth averaging matrix and of the transposed slant range one
+
+    The matrices built by build_filtering_sparse_matrices() are a CSR and a CSC matrix: their arrays are used as they
+    are (no copy), keeping the stored order of the entries, which is the order of the summations of the scipy products.
+    (Matrices in other formats are converted: the order of the summations, and so the last bit of the result, may then
+    differ from the one of the scipy products.)
+    """
+    fa = fa_normalized.tocsr()
+    fr = fr_normalized_transposed.T.tocsr()
+    return (
+        fa.indptr,
+        fa.indices,
+        np.asarray(fa.data, dtype=np.float64),
+        fr.indptr,
+        fr.indices,
+        np.asarray(fr.data, dtype=np.float64),
+    )
 
 
 def multilook_pauli_covariance_blocks(
@@ -295,6 +397,7 @@ def multilook_pauli_covariance_blocks(
     fr_normalized_transposed: spmatrix,
     num_az_subsampled: int,
     num_rg_subsampled: int,
+    az_rows: tuple[int, int] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Multilooked Pauli covariance blocks of a pair of acquisitions
@@ -303,6 +406,15 @@ def multilook_pauli_covariance_blocks(
     matrix T6 needed by the phi0 estimation are computed: T11 = <k1 k1^H>, T22 = <k2 k2^H> and Omega12 = <k1 k2^H>.
     The multilook uses the same sparse averaging matrices of mpmb_covariance_estimation() (see coherence_estimation()),
     so the output is on the same grid of the coherence, regardless of the upsampling factor.
+
+    The multilook can be limited to a range of azimuth lines of the coherence grid (az_rows): only the SLC lines under
+    the averaging windows of those lines are used, so that the temporary data have the size of the requested lines and
+    not the size of the SLCs. The values of the requested lines are the same obtained for the whole grid, provided that
+    the SLC lines of the range are enough to make planes of at least 256 KiB (see the comment on the products below).
+    Without az_rows all the SLC lines are used.
+
+    T11 and T22 are Hermitian: only their lower triangle (diagonal included) is multilooked, the upper triangle is its
+    complex conjugate. The eigendecomposition of the next steps uses only the lower triangle.
 
     Parameters
     ----------
@@ -318,31 +430,233 @@ def multilook_pauli_covariance_blocks(
         Number of azimuth samples of the multilooked output
     num_rg_subsampled: int
         Number of slant range samples of the multilooked output
+    az_rows: tuple[int, int] | None
+        First (included) and last (excluded) azimuth lines of the coherence grid to compute.
+        If None, all the num_az_subsampled lines are computed.
 
     Returns
     -------
     t11: np.ndarray
-        Covariance of the first acquisition, of dimensions [N_az_subsampled x N_rg_subsampled x 3 x 3]
+        Covariance of the first acquisition, of dimensions [N_rows x N_rg_subsampled x 3 x 3]
     t22: np.ndarray
-        Covariance of the second acquisition, of dimensions [N_az_subsampled x N_rg_subsampled x 3 x 3]
+        Covariance of the second acquisition, of dimensions [N_rows x N_rg_subsampled x 3 x 3]
     omega12: np.ndarray
-        Cross-covariance between the two acquisitions, of dimensions [N_az_subsampled x N_rg_subsampled x 3 x 3]
+        Cross-covariance between the two acquisitions, of dimensions [N_rows x N_rg_subsampled x 3 x 3]
+    where N_rows is N_az_subsampled, or the number of lines in az_rows.
     """
-    pauli1 = _pauli_vector(slc1_hh, slc1_xp, slc1_vv)
-    pauli2 = _pauli_vector(slc2_hh, slc2_xp, slc2_vv)
+    slc_shape = (fa_normalized.shape[1], fr_normalized_transposed.shape[0])
+    for slc in (slc1_hh, slc1_xp, slc1_vv, slc2_hh, slc2_xp, slc2_vv):
+        if slc.shape != slc_shape:
+            raise ValueError(f"SLC {slc.shape} vs sparse averaging matrices {slc_shape}: unexpected grid mismatch")
+    if (fa_normalized.shape[0], fr_normalized_transposed.shape[1]) != (num_az_subsampled, num_rg_subsampled):
+        raise ValueError(
+            f"Sparse averaging matrices {(fa_normalized.shape[0], fr_normalized_transposed.shape[1])} vs "
+            f"multilooked grid {(num_az_subsampled, num_rg_subsampled)}: unexpected grid mismatch"
+        )
+    first_row, last_row = (0, num_az_subsampled) if az_rows is None else az_rows
+    if not 0 <= first_row <= last_row <= num_az_subsampled:
+        raise ValueError(f"Azimuth lines {az_rows} out of the multilooked grid of {num_az_subsampled} lines")
 
-    block_shape = (num_az_subsampled, num_rg_subsampled, _NUM_POLS, _NUM_POLS)
-    t11 = np.empty(block_shape, dtype=np.complex64)
-    t22 = np.empty(block_shape, dtype=np.complex64)
-    omega12 = np.empty(block_shape, dtype=np.complex64)
+    block_shape = (last_row - first_row, num_rg_subsampled, _NUM_POLS, _NUM_POLS)
+    t11 = np.zeros(block_shape, dtype=np.complex64)
+    t22 = np.zeros(block_shape, dtype=np.complex64)
+    omega12 = np.zeros(block_shape, dtype=np.complex64)
 
+    fa_indptr, fa_indices, fa_data, fr_indptr, fr_indices, fr_data = _averaging_filter_arrays(
+        fa_normalized, fr_normalized_transposed
+    )
+
+    if az_rows is None:
+        first_slc_row, slc_rows = 0, slice(None)
+    else:
+        # SLC lines under the averaging windows of the requested lines (the others are not needed)
+        slc_rows_used = fa_indices[fa_indptr[first_row] : fa_indptr[last_row]]
+        if slc_rows_used.size == 0:
+            return t11, t22, omega12
+        first_slc_row = int(slc_rows_used.min())
+        slc_rows = slice(first_slc_row, int(slc_rows_used.max()) + 1)
+
+    pauli1 = _pauli_vector(slc1_hh[slc_rows], slc1_xp[slc_rows], slc1_vv[slc_rows])
+    pauli2 = _pauli_vector(slc2_hh[slc_rows], slc2_xp[slc_rows], slc2_vv[slc_rows])
+
+    def multilook_product(block: np.ndarray, product: np.ndarray, p: int, q: int) -> None:
+        _filter_rows(
+            np.ascontiguousarray(product).view(np.float32),
+            fa_indptr,
+            fa_indices,
+            fa_data,
+            first_row,
+            last_row,
+            first_slc_row,
+            fr_indptr,
+            fr_indices,
+            fr_data,
+            block[:, :, p, q],
+        )
+
+    lower_triangle = [(p, q) for p in range(_NUM_POLS) for q in range(p + 1)]
+
+    # The products of two Pauli channels are written with the very same expression of the full-size implementation,
+    # (channel of the Pauli vector) * np.conj(channel), as the operand of the call that multilooks it. This matters
+    # for the last bit of the imaginary part of the products: the complex product of numpy uses fused multiply-add
+    # instructions, so it is not commutative in floating point, and when the conjugate (a temporary array of at least
+    # 256 KiB) is the second operand numpy reuses it for the result, computing conj(channel) * channel instead. Writing
+    # the products in a different way (e.g. keeping the conjugates, or using out=) changes some bits of the result in
+    # the numpy versions that do it. Also the size of the arrays matters, so the tiles must not be too small (see
+    # _PHI0_TILE_MIN_SLC_PIXELS).
+
+    # Omega12 and T22 use the conjugate of the second acquisition...
     for p in range(_NUM_POLS):
         for q in range(_NUM_POLS):
-            t11[:, :, p, q] = fa_normalized @ (pauli1[..., p] * np.conj(pauli1[..., q])) @ fr_normalized_transposed
-            t22[:, :, p, q] = fa_normalized @ (pauli2[..., p] * np.conj(pauli2[..., q])) @ fr_normalized_transposed
-            omega12[:, :, p, q] = fa_normalized @ (pauli1[..., p] * np.conj(pauli2[..., q])) @ fr_normalized_transposed
+            multilook_product(omega12, pauli1[..., p] * np.conj(pauli2[..., q]), p, q)
+    for p, q in lower_triangle:
+        multilook_product(t22, pauli2[..., p] * np.conj(pauli2[..., q]), p, q)
+    del pauli2
+
+    # ... while T11 the one of the first acquisition
+    for p, q in lower_triangle:
+        multilook_product(t11, pauli1[..., p] * np.conj(pauli1[..., q]), p, q)
+
+    for covariance in (t11, t22):
+        for p in range(_NUM_POLS):
+            for q in range(p + 1, _NUM_POLS):
+                covariance[:, :, p, q] = np.conj(covariance[:, :, q, p])
 
     return t11, t22, omega12
+
+
+def _phi0_tile_limits(num_az: int, num_rg: int, num_az_subsampled: int, window_az: int, num_threads: int) -> list[int]:
+    """
+    Limits of the tiles of azimuth lines of the coherence grid that are processed together by the phi0 estimation
+
+    The tile i covers the lines from limits[i] (included) to limits[i + 1] (excluded), and the tiles have the same
+    number of lines (give or take one). Their number is chosen so that:
+
+    - a tile covers about _PHI0_TILE_SLC_PIXELS pixels of the SLCs, unless the SLC lines shared with the next tile (the
+      lines under the averaging windows of both tiles, i.e. the length of the window minus the azimuth decimation)
+      would be more than _PHI0_TILE_MAX_OVERLAP times the SLC lines of the tile: the tile is then longer;
+    - with several threads, the number of tiles is a multiple of the number of threads (the nearest to the one given by
+      the previous point), so that all the threads have the same amount of work;
+    - no tile covers less than _PHI0_TILE_MIN_SLC_PIXELS pixels of the SLCs: this limit has the priority over the others,
+      so for small images the tiles may be fewer than the threads.
+
+    Parameters
+    ----------
+    num_az, num_rg: int
+        Dimensions of the SLCs
+    num_az_subsampled: int
+        Number of azimuth lines of the coherence grid
+    window_az: int
+        Number of SLC lines under the averaging window of a line of the coherence grid
+    num_threads: int
+        Number of threads that process the tiles
+
+    Returns
+    -------
+    limits: list[int]
+        Limits of the tiles, from 0 to num_az_subsampled
+    """
+    decimation_az = max(num_az / max(num_az_subsampled, 1), 1.0)
+    slc_pixels_per_line = max(num_rg, 1) * decimation_az
+    overlap_az = max(window_az - decimation_az, 0.0)
+    lines = max(
+        _PHI0_TILE_SLC_PIXELS / slc_pixels_per_line,
+        overlap_az / (_PHI0_TILE_MAX_OVERLAP * decimation_az),
+    )
+    num_tiles = max(-(-num_az_subsampled // max(math.ceil(lines), 1)), 1)
+    if num_threads > 1:
+        num_tiles = num_threads * max((num_tiles + num_threads // 2) // num_threads, 1)
+    # The shortest tile of the balanced partition has num_az_subsampled // num_tiles lines
+    min_lines = max(math.ceil(_PHI0_TILE_MIN_SLC_PIXELS / slc_pixels_per_line), 1)
+    num_tiles = max(min(num_tiles, num_az_subsampled // min_lines), 1)
+    return [tile * num_az_subsampled // num_tiles for tile in range(num_tiles + 1)]
+
+
+def _phi0_num_threads() -> int:
+    """
+    Number of worker threads of the phi0 estimation: the one of the numba parallel kernels of the FH processing, i.e. the
+    number of threads of the job order (set with nb.set_num_threads() when the processing starts), which by default is
+    the number of available cores (NUMBA_NUM_THREADS)
+    """
+    return max(int(nb.get_num_threads()), 1)
+
+
+def _phi0_from_covariance_blocks(
+    t11: np.ndarray,
+    t22: np.ndarray,
+    omega12: np.ndarray,
+    kz: np.ndarray,
+    rg_decor: np.ndarray | None,
+    pi_matrix: np.ndarray,
+    ground_coherence: np.ndarray,
+    *,
+    return_debug: bool = False,
+) -> tuple[np.ndarray, ...] | None:
+    """
+    Steps 2 to 5 of estimate_polinsar_rg_decor_phi0_from_slc_pair() for a group of lines of the coherence grid
+
+    All the operations are performed independently on each pixel, so they give the same result for the pixels of the
+    group and for the same pixels in the whole grid.
+
+    Parameters
+    ----------
+    t11, t22, omega12: np.ndarray
+        Multilooked Pauli covariance blocks of the lines, each of dimensions [N_rows x N_rg_subsampled x 3 x 3]
+    kz: np.ndarray
+        Vertical wavenumber of the pair on the lines, of dimensions [N_rows x N_rg_subsampled]
+    rg_decor: np.ndarray | None
+        Range spectral decorrelation factor of the pair on the lines, of dimensions [N_rows x N_rg_subsampled]
+    pi_matrix: np.ndarray
+        Output, whitened coherency matrix of the lines, of dimensions [N_rows x N_rg_subsampled x 3 x 3] (NaN where the
+        pixel is not valid)
+    ground_coherence: np.ndarray
+        Output, complex ground coherence of the lines, of dimensions [N_rows x N_rg_subsampled] (NaN where the pixel is
+        not valid)
+    return_debug: bool
+        If True, the data needed by the debug figures are returned (NEW ALGORITHM DEBUG, to be removed)
+
+    Returns
+    -------
+    debug_data: tuple[np.ndarray, ...] | None
+        If return_debug and there are valid pixels: coherences with maximum and minimum phase before the range
+        decorrelation compensation, kz, coherence with minimum phase after the range decorrelation compensation and
+        ground coherence, of the valid pixels. Otherwise None.
+    """
+    # Valid pixels: strictly positive and finite power (first Pauli channel) in both acquisitions
+    valid = (
+        (t11[..., 0, 0].real > _EPS)
+        & (t22[..., 0, 0].real > _EPS)
+        & np.isfinite(t11[..., 0, 0])
+        & np.isfinite(t22[..., 0, 0])
+    )
+
+    # 2. Whitened coherency matrix Pi = Tavg^(-1/2) Omega12 Tavg^(-1/2)
+    pi_matrix[...] = np.nan
+    ground_coherence[...] = np.nan
+    if valid.any():
+        whitening = _inverse_sqrt_hermitian((t11[valid] + t22[valid]) / 2)
+        pi_matrix[valid] = whitening @ omega12[valid] @ whitening
+    valid = valid & np.all(np.isfinite(pi_matrix), axis=(-2, -1))
+    if not valid.any():
+        return None
+
+    # 3. Coherences with maximum and minimum phase. For a correct result use here minus kz (together with the "X1"
+    # solution of compute_ground_phase())
+    kz_sign = -1
+    pi_valid = pi_matrix[valid]
+    kz_valid = kz_sign * kz[valid]
+    phamax_coh, phamin_coh = coh_pha_max_min_from_pi(pi_valid, kz_valid)
+    debug_data = (phamax_coh, phamin_coh, kz_valid) if return_debug else ()
+
+    # 4. Range spectral decorrelation compensation, then remove the coherences with modulus larger than one
+    if rg_decor is not None:
+        phamax_coh = clip_coherence_modulus(phamax_coh / rg_decor[valid])
+        phamin_coh = clip_coherence_modulus(phamin_coh / rg_decor[valid])
+
+    # 5. Ground coherence and phase
+    ground_coherence[valid] = compute_ground_phase(phamax_coh, phamin_coh)
+
+    return debug_data + (phamin_coh, ground_coherence[valid]) if return_debug else None
 
 
 def estimate_polinsar_rg_decor_phi0_from_slc_pair(
@@ -375,6 +689,11 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
        (see compute_ground_phase()), whose angle is the ground phase phi0.
 
     Pixels with non positive or not finite power (first Pauli channel), or with a not finite Pi matrix, are set to NaN.
+
+    The coherence grid is processed in tiles of consecutive azimuth lines, by several threads (as many as the ones of
+    the numba parallel kernels, i.e. the number of threads of the job order): the temporary data of the SLC grid (Pauli
+    vectors, products) exist only for the SLC lines of the tiles being processed, and not for the whole SLCs. Each pixel
+    is computed independently of the others, so the output does not depend on the tiling and on the number of threads.
 
     Parameters
     ----------
@@ -414,78 +733,99 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
         plot_kz_debug(kz, title_pair=save_dir.name, out_path=save_dir.joinpath("kz.png"))
     # NEW ALGORITHM DEBUG END
 
-    # 1. Multilooked Pauli covariance blocks (only the ones needed, not the whole T6 matrix)
-    t11, t22, omega12 = multilook_pauli_covariance_blocks(
-        slc1_hh,
-        slc1_xp,
-        slc1_vv,
-        slc2_hh,
-        slc2_xp,
-        slc2_vv,
-        fa_normalized=fa_normalized,
-        fr_normalized_transposed=fr_normalized_transposed,
-        num_az_subsampled=num_az_subsampled,
-        num_rg_subsampled=num_rg_subsampled,
-    )
-
-    img_shape = t11.shape[:2]
+    img_shape = (int(num_az_subsampled), int(num_rg_subsampled))
     if kz.shape != img_shape:
         raise ValueError(f"kz {kz.shape} vs multilooked covariance {img_shape}: unexpected grid mismatch")
     if rg_decor is not None and rg_decor.shape != img_shape:
         raise ValueError(f"rg_decor {rg_decor.shape} vs multilooked covariance {img_shape}: unexpected grid mismatch")
 
-    # Valid pixels: strictly positive and finite power (first Pauli channel) in both acquisitions
-    valid = (
-        (t11[..., 0, 0].real > _EPS)
-        & (t22[..., 0, 0].real > _EPS)
-        & np.isfinite(t11[..., 0, 0])
-        & np.isfinite(t22[..., 0, 0])
-    )
+    phi0 = np.empty(img_shape, dtype=np.float32)
+    ground_coherence = np.empty(img_shape, dtype=np.complex64)
+    pi_matrix = np.empty(img_shape + (_NUM_POLS, _NUM_POLS), dtype=np.complex64)
 
-    # 2. Whitened coherency matrix Pi = Tavg^(-1/2) Omega12 Tavg^(-1/2)
-    pi_matrix = np.full(img_shape + (_NUM_POLS, _NUM_POLS), np.nan, "complex64")
-    whitening = _inverse_sqrt_hermitian((t11[valid] + t22[valid]) / 2)
-    pi_matrix[valid] = whitening @ omega12[valid] @ whitening
-    valid = valid & np.all(np.isfinite(pi_matrix), axis=(-2, -1))
+    # The grid is processed in tiles of consecutive azimuth lines: the temporary data (Pauli vectors, covariances) of a
+    # tile are small, and the tiles are independent, so they are processed in parallel. Every pixel is computed on its
+    # own, so the output does not depend on the tiling and on the number of threads. The tiles have the same number of
+    # lines (give or take one), so that none of them is much smaller than the others.
+    num_threads = _phi0_num_threads()
+    window_az = int(fa_normalized.getnnz(axis=1).max(initial=1))
+    tile_limits = _phi0_tile_limits(slc1_hh.shape[0], slc1_hh.shape[1], img_shape[0], window_az, num_threads)
+    tiles = list(pairwise(tile_limits))
 
-    # 3. Coherences with maximum and minimum phase. For a correct result use here minus kz (together with the "X1"
-    # solution of compute_ground_phase())
-    kz_sign = -1
-    pi_valid = pi_matrix[valid]
-    kz_valid = kz_sign * kz[valid]
-    phamax_coh, phamin_coh = coh_pha_max_min_from_pi(pi_valid, kz_valid)
+    # The floating point error handling of numpy is per thread: the worker threads use the one of the calling thread
+    floating_point_errors = np.geterr()
+
+    def estimate_tile(az_rows: tuple[int, int]) -> tuple[np.ndarray, ...] | None:
+        first_row, last_row = az_rows
+        with np.errstate(**floating_point_errors):
+            # 1. Multilooked Pauli covariance blocks (only the ones needed, not the whole T6 matrix). A grid made of a
+            # single tile is multilooked with all the SLC lines, exactly as the full-size implementation does
+            t11, t22, omega12 = multilook_pauli_covariance_blocks(
+                slc1_hh,
+                slc1_xp,
+                slc1_vv,
+                slc2_hh,
+                slc2_xp,
+                slc2_vv,
+                fa_normalized=fa_normalized,
+                fr_normalized_transposed=fr_normalized_transposed,
+                num_az_subsampled=num_az_subsampled,
+                num_rg_subsampled=num_rg_subsampled,
+                az_rows=az_rows if len(tiles) > 1 else None,
+            )
+            # 2. to 5. Whitening, extreme phase coherences, range decorrelation compensation, ground coherence
+            debug_data = _phi0_from_covariance_blocks(
+                t11,
+                t22,
+                omega12,
+                kz[first_row:last_row],
+                None if rg_decor is None else rg_decor[first_row:last_row],
+                pi_matrix[first_row:last_row],
+                ground_coherence[first_row:last_row],
+                return_debug=save_dir is not None,
+            )
+            phi0[first_row:last_row] = np.angle(ground_coherence[first_row:last_row])
+        return debug_data
+
+    num_threads = min(num_threads, len(tiles))
+    if num_threads > 1:
+        with ThreadPoolExecutor(max_workers=num_threads) as executor:
+            futures = [executor.submit(estimate_tile, tile) for tile in tiles]
+            try:
+                debug_tiles = [future.result() for future in futures]
+            except BaseException:
+                for future in futures:
+                    future.cancel()
+                raise
+    else:
+        debug_tiles = [estimate_tile(tile) for tile in tiles]
 
     if save_dir is not None:  # NEW ALGORITHM DEBUG, to be removed
-        from bps.l2a_processor.fh.new_algo_debug_plots import plot_phamax_vs_phamin_scatter
-
-        plot_phamax_vs_phamin_scatter(
-            phamax_coh,
-            phamin_coh,
-            kz_valid,
-            out_path=save_dir.joinpath("phamax_vs_phamin_scatter.png"),
-            title_pair=save_dir.name,
-            max_points=15000,
+        from bps.l2a_processor.fh.new_algo_debug_plots import (
+            log_ground_phase_verification,
+            plot_phamax_vs_phamin_scatter,
         )
-    # NEW ALGORITHM DEBUG END
 
-    # 4. Range spectral decorrelation compensation, then remove the coherences with modulus larger than one
-    if rg_decor is not None:
-        phamax_coh = clip_coherence_modulus(phamax_coh / rg_decor[valid])
-        phamin_coh = clip_coherence_modulus(phamin_coh / rg_decor[valid])
-
-    # 5. Ground coherence and phase
-    ground_coherence = np.full(img_shape, np.nan, "complex64")
-    ground_coherence[valid] = compute_ground_phase(phamax_coh, phamin_coh)
-
-    if save_dir is not None:  # NEW ALGORITHM DEBUG, to be removed
-        from bps.l2a_processor.fh.new_algo_debug_plots import log_ground_phase_verification
-
-        log_ground_phase_verification(ground_coherence[valid], phamin_coh, title_pair=save_dir.name)
+        # Data of the valid pixels of the whole grid, in the order of the pixels (tiles are in the order of the lines)
+        valid_tiles = [debug_data for debug_data in debug_tiles if debug_data is not None]
+        if valid_tiles:
+            phamax_coh, phamin_coh, kz_valid, phamin_coh_decorrelated, ground_coherence_valid = (
+                np.concatenate(arrays) for arrays in zip(*valid_tiles)
+            )
+            plot_phamax_vs_phamin_scatter(
+                phamax_coh,
+                phamin_coh,
+                kz_valid,
+                out_path=save_dir.joinpath("phamax_vs_phamin_scatter.png"),
+                title_pair=save_dir.name,
+                max_points=15000,
+            )
+            log_ground_phase_verification(ground_coherence_valid, phamin_coh_decorrelated, title_pair=save_dir.name)
         bps_logger.info(f"slc shape {slc1_hh.shape}")
         bps_logger.info(f"phi0 shape {ground_coherence.shape}")
     # NEW ALGORITHM DEBUG END
 
-    return np.angle(ground_coherence), ground_coherence, pi_matrix
+    return phi0, ground_coherence, pi_matrix
 
 
 # --------------------------------------------------------------------------------------------------------------------
