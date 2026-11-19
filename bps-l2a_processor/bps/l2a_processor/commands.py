@@ -69,7 +69,6 @@ ALLOWED_POLARIZATIONS_SEQUENCE = (
     ["H/H", "V/H", "V/V"],
     ["H/H", "H/V", "V/H", "V/V"],
 )
-from bps.l2a_processor.fh.fh_commands import NEW_ALGORITHM_FLAG
 
 
 def run_l2a_processing(
@@ -132,13 +131,10 @@ def run_l2a_processing(
     if (
         aux_pp2_2a.general.subsetting_rule.value == GeneralConf.SubsettingRules.MAINTAIN_ALL.value
         and len(job_order.input_stack_acquisitions) > 3
-        and (
-            L2A_OUTPUT_PRODUCT_FD in job_order.output_products
-            or (L2A_OUTPUT_PRODUCT_FH in job_order.output_products and not NEW_ALGORITHM_FLAG)
-        )
+        and L2A_OUTPUT_PRODUCT_FD in job_order.output_products
     ):
         raise ValueError(
-            f"AUX PP2 2A configuration subsettingRule {GeneralConf.SubsettingRules.MAINTAIN_ALL.value} cannot be used if output products L2a FH or FD are enabled. It works only for L2a GN, TOMO FH and NEW FH algorithm"
+            f"AUX PP2 2A configuration subsettingRule {GeneralConf.SubsettingRules.MAINTAIN_ALL.value} cannot be used if output products L2a FD algorithm is enabled. It works for L2a GN, FH and TOMO FH algorithms"
         )
 
     # getting input mission phase ID from primary image main annotation

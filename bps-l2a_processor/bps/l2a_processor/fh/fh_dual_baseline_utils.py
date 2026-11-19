@@ -9,41 +9,36 @@
 New FH algorithm utilities
 --------------------------
 
-Building blocks of the new forest height (FH) algorithm, used by ``fh_commands.py``.
-The new algorithm is made of two independent parts, each one enabled by its own flag in ``fh_commands.py``:
+Building blocks of the forest height (FH, Family-based dual baseline selection) algorithm, used by fh_commands.py`.
+The algorithm is made of two independent parts, each one enabled by its own flag:
 
-PolInSAR ground phase correction (``POLINSAR_GROUND_PHASE_CORRECTION_FLAG``)
+PolInSAR ground phase correction
     For each pair of acquisitions (i, j) with a temporal baseline of 3 days (j = i + 1) or 6 days (j = i + 2), a ground
     phase screen ``phi0`` is estimated from the polarimetric-interferometric covariance of the two SLCs
     (see :func:`estimate_polinsar_rg_decor_phi0_from_slc_pair`). The interferometric coherences of the same pairs are
     then multiplied by ``exp(-1j * phi0)``, so that the ground contribution gets zero phase
     (see :func:`get_baseline_matrix_indices` to locate the pairs inside the stack of the baseline combinations).
 
-Family-based dual baseline selection (``NEW_ALGORITHM_FLAG``)
+Family-based dual baseline selection
     Replaces the original selection of the baselines with minimum and maximum |kz|: for each pixel, the best coherence
     of the 3-day family and of the 6-day family are picked among the pairs whose |kz| is within the validity limits,
-    and the two selected baselines are then sorted by |kz| (see :func:`select_dual_baseline_coherences`).
-
-Debug figures are produced only when a ``save_dir`` is given (``DEBUG_FIGS_FLAG`` in ``fh_commands.py``), by the
-functions of ``new_algo_debug_plots.py``, which is imported lazily (matplotlib is not a dependency of the processor).
-All the debug code can be removed by deleting the blocks marked with ``NEW ALGORITHM DEBUG``.
+    and the pixel is inverted only if |kz_6day| > |kz_3day| and the two kz have the same sign
+    (see :func:`select_dual_baseline_coherences`).
 """
 
 import math
 from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations, pairwise
-from pathlib import Path
 
 import numba as nb
 import numpy as np
-from bps.common import bps_logger
 from scipy.sparse import spmatrix
 
 # Number of polarimetric channels of the Pauli scattering vector: HH + VV, HH - VV, 2 * XP
 _NUM_POLS = 3
 
 # Small positive number, used both as threshold for the valid pixels (multilooked power) and as regularization of the
-# vertical wavenumber when it is used as denominator (as in the local prototype of the phi0 estimation)
+# vertical wavenumber when it is used as denominator
 _EPS = 1e-8
 
 # Nominal interval between two consecutive acquisitions of the stack [days]
@@ -242,7 +237,10 @@ def coh_pha_max_min_from_pi(
     # Coherences of the polarimetric channels with extreme phases: eigenvectors of the unitary factor of the polar
     # decomposition (the eigenvalues are not needed), diagonal of V^H Pi V
     _, eigenvectors = np.linalg.eig(polar_unitary_factor(pi_matrix))
-    cohs = np.einsum("...ii->...i", np.swapaxes(eigenvectors.conj(), -2, -1) @ pi_matrix @ eigenvectors)
+    cohs = np.einsum(
+        "...ii->...i",
+        np.swapaxes(eigenvectors.conj(), -2, -1) @ pi_matrix @ eigenvectors,
+    )
 
     # Rotate by the phase of the trace coherence to avoid ambiguity, then convert phase to relative height
     coh_rot = cohs * np.exp(-1j * np.angle(trace_coherence))[..., None]
@@ -312,7 +310,17 @@ def _pauli_vector(hh: np.ndarray, xp: np.ndarray, vv: np.ndarray) -> np.ndarray:
 
 @nb.njit(nogil=True, cache=True)
 def _filter_rows(
-    plane, fa_indptr, fa_indices, fa_data, first_row, last_row, plane_first_slc_row, fr_indptr, fr_indices, fr_data, out
+    plane,
+    fa_indptr,
+    fa_indices,
+    fa_data,
+    first_row,
+    last_row,
+    plane_first_slc_row,
+    fr_indptr,
+    fr_indices,
+    fr_data,
+    out,
 ):
     """
     Azimuth and slant range averaging of a complex plane, for the rows [first_row, last_row) of the multilooked grid
@@ -448,7 +456,10 @@ def multilook_pauli_covariance_blocks(
     for slc in (slc1_hh, slc1_xp, slc1_vv, slc2_hh, slc2_xp, slc2_vv):
         if slc.shape != slc_shape:
             raise ValueError(f"SLC {slc.shape} vs sparse averaging matrices {slc_shape}: unexpected grid mismatch")
-    if (fa_normalized.shape[0], fr_normalized_transposed.shape[1]) != (num_az_subsampled, num_rg_subsampled):
+    if (fa_normalized.shape[0], fr_normalized_transposed.shape[1]) != (
+        num_az_subsampled,
+        num_rg_subsampled,
+    ):
         raise ValueError(
             f"Sparse averaging matrices {(fa_normalized.shape[0], fr_normalized_transposed.shape[1])} vs "
             f"multilooked grid {(num_az_subsampled, num_rg_subsampled)}: unexpected grid mismatch"
@@ -613,7 +624,7 @@ def _phi0_from_covariance_blocks(
         Output, complex ground coherence of the lines, of dimensions [N_rows x N_rg_subsampled] (NaN where the pixel is
         not valid)
     return_debug: bool
-        If True, the data needed by the debug figures are returned (NEW ALGORITHM DEBUG, to be removed)
+        If True, the data needed by the debug figures are returned
 
     Returns
     -------
@@ -673,7 +684,6 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
     fr_normalized_transposed: np.ndarray,
     num_az_subsampled: int,
     num_rg_subsampled: int,
-    save_dir: Path | None = None,  # NEW ALGORITHM DEBUG, to be removed
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     PolInSAR ground phase screen phi0 of one pair of acquisitions
@@ -715,8 +725,6 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
         Number of azimuth samples of the coherence grid
     num_rg_subsampled: int
         Number of slant range samples of the coherence grid
-    save_dir: Path | None
-        Debug folder of this pair, named pair_<i>_<j>: if given, debug figures are saved there
 
     Returns
     -------
@@ -727,11 +735,11 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
     pi_matrix: np.ndarray
         Whitened coherency matrix Pi, of dimensions [N_az_subsampled x N_rg_subsampled x 3 x 3]
     """
-    if save_dir is not None:  # NEW ALGORITHM DEBUG, to be removed
-        from bps.l2a_processor.fh.new_algo_debug_plots import plot_kz_debug
-
-        plot_kz_debug(kz, title_pair=save_dir.name, out_path=save_dir.joinpath("kz.png"))
-    # NEW ALGORITHM DEBUG END
+    # Debug plots
+    # from bps.l2a_processor.fh._debuug.new_algo_debug_plots import plot_kz_debug
+    # plot_kz_debug(
+    #     kz, title_pair=save_dir.name, out_path=save_dir.joinpath("kz.png")
+    # )
 
     img_shape = (int(num_az_subsampled), int(num_rg_subsampled))
     if kz.shape != img_shape:
@@ -782,7 +790,6 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
                 None if rg_decor is None else rg_decor[first_row:last_row],
                 pi_matrix[first_row:last_row],
                 ground_coherence[first_row:last_row],
-                return_debug=save_dir is not None,
             )
             phi0[first_row:last_row] = np.angle(ground_coherence[first_row:last_row])
         return debug_data
@@ -800,30 +807,39 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
     else:
         debug_tiles = [estimate_tile(tile) for tile in tiles]
 
-    if save_dir is not None:  # NEW ALGORITHM DEBUG, to be removed
-        from bps.l2a_processor.fh.new_algo_debug_plots import (
-            log_ground_phase_verification,
-            plot_phamax_vs_phamin_scatter,
-        )
+    # Debug Plots
+    # from bps.l2a_processor.fh.new_algo_debug_plots import (
+    #     log_ground_phase_verification,
+    #     plot_phamax_vs_phamin_scatter,
+    # )
 
-        # Data of the valid pixels of the whole grid, in the order of the pixels (tiles are in the order of the lines)
-        valid_tiles = [debug_data for debug_data in debug_tiles if debug_data is not None]
-        if valid_tiles:
-            phamax_coh, phamin_coh, kz_valid, phamin_coh_decorrelated, ground_coherence_valid = (
-                np.concatenate(arrays) for arrays in zip(*valid_tiles)
-            )
-            plot_phamax_vs_phamin_scatter(
-                phamax_coh,
-                phamin_coh,
-                kz_valid,
-                out_path=save_dir.joinpath("phamax_vs_phamin_scatter.png"),
-                title_pair=save_dir.name,
-                max_points=15000,
-            )
-            log_ground_phase_verification(ground_coherence_valid, phamin_coh_decorrelated, title_pair=save_dir.name)
-        bps_logger.info(f"slc shape {slc1_hh.shape}")
-        bps_logger.info(f"phi0 shape {ground_coherence.shape}")
-    # NEW ALGORITHM DEBUG END
+    # # Data of the valid pixels of the whole grid, in the order of the pixels (tiles are in the order of the lines)
+    # valid_tiles = [
+    #     debug_data for debug_data in debug_tiles if debug_data is not None
+    # ]
+    # if valid_tiles:
+    #     (
+    #         phamax_coh,
+    #         phamin_coh,
+    #         kz_valid,
+    #         phamin_coh_decorrelated,
+    #         ground_coherence_valid,
+    #     ) = (np.concatenate(arrays) for arrays in zip(*valid_tiles))
+    #     plot_phamax_vs_phamin_scatter(
+    #         phamax_coh,
+    #         phamin_coh,
+    #         kz_valid,
+    #         out_path=save_dir.joinpath("phamax_vs_phamin_scatter.png"),
+    #         title_pair=save_dir.name,
+    #         max_points=15000,
+    #     )
+    #     log_ground_phase_verification(
+    #         ground_coherence_valid,
+    #         phamin_coh_decorrelated,
+    #         title_pair=save_dir.name,
+    #     )
+    # bps_logger.info(f"slc shape {slc1_hh.shape}")
+    # bps_logger.info(f"phi0 shape {ground_coherence.shape}")
 
     return phi0, ground_coherence, pi_matrix
 
@@ -960,72 +976,32 @@ def _select_best_acquisition_pair(
     return best_coh, best_kz, pairs_arr[best_idx]
 
 
-def _log_dual_baseline_selection(
-    pairs_3day: np.ndarray,
-    pairs_6day: np.ndarray,
-    coherence_kz_min_mat: np.ndarray,
-    coherence_kz_max_mat: np.ndarray,
-    vertical_wavenumber_min_mat: np.ndarray,
-    vertical_wavenumber_max_mat: np.ndarray,
-    vertical_wavenumbers_stacked: np.ndarray,
-    num_imms: int,
-    kz_min: float,
-    kz_max: float,
-) -> None:
-    """
-    NEW ALGORITHM DEBUG, to be removed: log a summary of the dual baseline selection
-    """
-    bps_logger.info(f"NEW ALGO DEBUG: baseline pair kz validity limits min: {kz_min}, max: {kz_max}")
-
-    # How many pixels have selected each pair
-    bps_logger.info("NEW ALGO DEBUG: _debug_pairs")
-    for family, pairs in (("pairs_3day", pairs_3day), ("pairs_6day", pairs_6day)):
-        unique_pairs, counts = np.unique(pairs.reshape(-1, 2), axis=0, return_counts=True)
-        bps_logger.info(f"NEW ALGO DEBUG: {family} distribution: {list(zip(unique_pairs.tolist(), counts.tolist()))}")
-
-    for name, coherence in (
-        ("coherence_kz_min_mat", coherence_kz_min_mat),
-        ("coherence_kz_max_mat", coherence_kz_max_mat),
-    ):
-        bps_logger.info(f"NEW ALGO DEBUG: {name} non-zero: {(coherence != 0).sum()}, zero: {(coherence == 0).sum()}")
-
-    for idx, pair in enumerate(combinations(range(num_imms), 2)):
-        kz_pair = vertical_wavenumbers_stacked[idx, :, :]
-        bps_logger.info(
-            f"NEW ALGO DEBUG: pair: {pair}, wavenumber nanmean: {np.nanmean(kz_pair)}, "
-            f"nanmax: {np.nanmax(kz_pair)}, nanmin: {np.nanmin(kz_pair)}"
-        )
-
-    # A family without any valid pair is flagged by kz == 0 (see _select_best_acquisition_pair)
-    for name, kz_mat in (("min", vertical_wavenumber_min_mat), ("max", vertical_wavenumber_max_mat)):
-        frac_family_invalid = (kz_mat == 0).mean()
-        bps_logger.info(f"NEW ALGO DEBUG: {name}-|kz| family invalid in {frac_family_invalid * 100:.1f}% of pixels")
-
-
 def select_dual_baseline_coherences(
     optimized_coherence_mat: np.ndarray,
     vertical_wavenumbers_stacked: np.ndarray,
     num_imms: int,
     *,
-    kz_min: float = 0.02,
-    kz_max: float = 0.2,
+    kz_limits_3day: tuple[float, float] = (0.02, 0.07),
+    kz_limits_6day: tuple[float, float] = (0.06, 0.14),
     use_kz_mask: bool = True,
-    save_dir: Path | None = None,  # NEW ALGORITHM DEBUG, to be removed
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, dict[str, np.ndarray]]:
     """
     Family-based dual baseline selection
 
     Replaces the original selection of the baselines with minimum and maximum |kz|. For each pixel:
 
-    1. the best coherence of the 3-day family (pairs (i, i + 1)) and the best of the 6-day family (pairs (i, i + 2))
-       are selected, as the ones with the highest |coherence| among the pairs with valid kz
-       (kz_min < |kz| < kz_max, see _select_best_acquisition_pair());
-    2. the two selected baselines are sorted by |kz|, to keep the convention of the original algorithm
-       (coherence_kz_min_mat, coherence_kz_max_mat, and forest height = kh / |vertical_wavenumber_max_mat|).
-       The sorting is done pixel by pixel, without assuming that the 6-day family has the larger |kz|.
+    1. the best pair of the 3-day family (pairs (i, i + 1)) and the best of the 6-day family (pairs (i, i + 2)) are
+       selected, independently of each other, as the ones with the highest modulus of the raw coherence among the pairs
+       with valid kz (|kz| inside the window of the family, both limits excluded, see _select_best_acquisition_pair());
+       the coherence returned for the selected pair is the one of optimized_coherence_mat (phase corrected, not yet
+       compensated for the range decorrelation: the caller does it after the selection, with the kz of the pair);
+    2. the dual baseline fit requires |kz_6day| > |kz_3day| and kz_3day * kz_6day > 0 (same sign): the pixels that do
+       not satisfy it, or without a valid pair in one of the two families, are not inverted. The 3-day baseline is
+       then always the one with the smaller |kz|, as required by the inversion (coherence_kz_min_mat,
+       coherence_kz_max_mat, and forest height = kh / |vertical_wavenumber_max_mat|).
 
-    If a family has no valid pair in a pixel, its coherence and kz are set to 0, so that kz_min is 0 for that pixel
-    (the caller masks the pixels with zero kz).
+    The pixels that are not inverted get coherence = 0 and kz = 0 for both baselines (the caller masks the pixels with
+    zero kz).
 
     Parameters
     ----------
@@ -1036,27 +1012,25 @@ def select_dual_baseline_coherences(
         Vertical wavenumber [rad/m] of each baseline combination, of dimensions [N x N_az x N_rg]
     num_imms: int
         Number of acquisitions M of the stack
-    kz_min: float
-        Lower limit of the valid |kz| [rad/m], excluded.
-        Default: same value of BASELINE_PAIR_KZ_VALIDITY_LIMIT_MIN in fh_commands.py
-    kz_max: float
-        Upper limit of the valid |kz| [rad/m], excluded.
-        Default: same value of BASELINE_PAIR_KZ_VALIDITY_LIMIT_MAX in fh_commands.py
+    kz_limits_3day: tuple[float, float]
+        Window of the valid |kz| of the 3-day pairs (lower, upper) [rad/m], both excluded.
+        Default: same value of BASELINE_PAIR_KZ_LIMITS_3_DAYS in fh_commands.py
+    kz_limits_6day: tuple[float, float]
+        Window of the valid |kz| of the 6-day pairs (lower, upper) [rad/m], both excluded.
+        Default: same value of BASELINE_PAIR_KZ_LIMITS_6_DAYS in fh_commands.py
     use_kz_mask: bool
-        Flag to apply the kz limits
-    save_dir: Path | None
-        Debug folder: if given, debug figures are saved there
+        Flag to apply the kz windows
 
     Returns
     -------
     coherence_kz_min_mat: np.ndarray
-        Coherence of the selected baseline with the smaller |kz|, of dimensions [N_az x N_rg]
+        Coherence of the selected 3-day baseline (smaller |kz|), of dimensions [N_az x N_rg]
     coherence_kz_max_mat: np.ndarray
-        Coherence of the selected baseline with the larger |kz|, of dimensions [N_az x N_rg]
+        Coherence of the selected 6-day baseline (larger |kz|), of dimensions [N_az x N_rg]
     vertical_wavenumber_min_mat: np.ndarray
-        Smaller |kz| of the two selected baselines [rad/m], of dimensions [N_az x N_rg]
+        |kz| smaller, of the selected 3-day baseline [rad/m], of dimensions [N_az x N_rg]
     vertical_wavenumber_max_mat: np.ndarray
-        Larger |kz| of the two selected baselines [rad/m], of dimensions [N_az x N_rg]
+        Larger |kz|, of the selected 6-day baseline [rad/m], of dimensions [N_az x N_rg]
     selected_pairs: dict[str, np.ndarray]
         Indices (i, j) of the pair selected in each pixel, of dimensions [N_az x N_rg x 2],
         for the 3-day family ("pairs_3day") and for the 6-day family ("pairs_6day").
@@ -1067,39 +1041,38 @@ def select_dual_baseline_coherences(
 
     # Best pair of each temporal baseline family
     coh_3day, kz_3day, pairs_3day = _select_best_acquisition_pair(
-        coh_mnm, kz_mnm, spacing_days=3, kz_min=kz_min, kz_max=kz_max, use_kz_mask=use_kz_mask
+        coh_mnm,
+        kz_mnm,
+        spacing_days=3,
+        kz_min=kz_limits_3day[0],
+        kz_max=kz_limits_3day[1],
+        use_kz_mask=use_kz_mask,
     )
     coh_6day, kz_6day, pairs_6day = _select_best_acquisition_pair(
-        coh_mnm, kz_mnm, spacing_days=6, kz_min=kz_min, kz_max=kz_max, use_kz_mask=use_kz_mask
+        coh_mnm,
+        kz_mnm,
+        spacing_days=6,
+        kz_min=kz_limits_6day[0],
+        kz_max=kz_limits_6day[1],
+        use_kz_mask=use_kz_mask,
     )
 
-    # Explicit reordering by |kz|, pixel by pixel
-    is_3day_min = np.abs(kz_3day) <= np.abs(kz_6day)
-    vertical_wavenumber_min_mat = np.where(is_3day_min, kz_3day, kz_6day)
-    vertical_wavenumber_max_mat = np.where(is_3day_min, kz_6day, kz_3day)
-    coherence_kz_min_mat = np.where(is_3day_min, coh_3day, coh_6day)
-    coherence_kz_max_mat = np.where(is_3day_min, coh_6day, coh_3day)
+    # The fit requires |kz_6day| > |kz_3day| and the same sign (Roman): the other pixels, and the ones without a valid
+    # pair in a family (kz == 0), are not inverted. A reordering by |kz| is not equivalent: it would invert them, with
+    # the roles swapped, and it does not check the sign. The 3-day baseline is the "min" one, the 6-day the "max" one
+    is_invertible = (np.abs(kz_6day) > np.abs(kz_3day)) & (kz_3day * kz_6day > 0)
+    vertical_wavenumber_min_mat = np.where(is_invertible, kz_3day, 0)
+    vertical_wavenumber_max_mat = np.where(is_invertible, kz_6day, 0)
+    coherence_kz_min_mat = np.where(is_invertible, coh_3day, 0)
+    coherence_kz_max_mat = np.where(is_invertible, coh_6day, 0)
 
-    # NEW ALGORITHM DEBUG, to be removed: log of the selection
-    _log_dual_baseline_selection(
-        pairs_3day,
-        pairs_6day,
-        coherence_kz_min_mat,
-        coherence_kz_max_mat,
-        vertical_wavenumber_min_mat,
-        vertical_wavenumber_max_mat,
-        vertical_wavenumbers_stacked,
-        num_imms,
-        kz_min,
-        kz_max,
-    )
-    # NEW ALGORITHM DEBUG END
-
-    if save_dir is not None:  # NEW ALGORITHM DEBUG, to be removed
-        from bps.l2a_processor.fh.new_algo_debug_plots import plot_dual_baseline_selection
-
-        plot_dual_baseline_selection(coh_mnm, kz_mnm, num_imms, pairs_3day, pairs_6day, save_dir)
-    # NEW ALGORITHM DEBUG END
+    # Debug plots
+    # from bps.l2a_processor.fh._debug.new_algo_debug_plots import (
+    #     plot_dual_baseline_selection,
+    # )
+    # plot_dual_baseline_selection(
+    #     coh_mnm, kz_mnm, num_imms, pairs_3day, pairs_6day, save_dir
+    # )
 
     return (
         coherence_kz_min_mat,
