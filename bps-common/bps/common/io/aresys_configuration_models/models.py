@@ -493,8 +493,6 @@ class FullAccuracyPreProcessingConfType:
         Block Size in Range
     azimuth_block_size
         Block Size in Azimuth
-    coarse_input
-        Coarse input flag
     range_min_overlap
         Minuma Overlap on Range
     azimuth_min_overlap
@@ -503,9 +501,9 @@ class FullAccuracyPreProcessingConfType:
         Oversampling factor for data block oversampling in azimuth direction
     range_oversampling_factor
         Oversampling factor for data block oversampling in range direction
+    min_valid_blocks
+        Minimum Percentage of Valid Blocks
     memory
-    verbose
-    report_level
     enable_common_band_range_filter
         Enable Common Bandwidth Range Filter
     """
@@ -545,14 +543,6 @@ class FullAccuracyPreProcessingConfType:
             "namespace": "",
         },
     )
-    coarse_input: int = field(
-        default=0,
-        metadata={
-            "name": "CoarseInput",
-            "type": "Element",
-            "namespace": "",
-        },
-    )
     range_min_overlap: int = field(
         default=1000,
         metadata={
@@ -585,26 +575,17 @@ class FullAccuracyPreProcessingConfType:
             "namespace": "",
         },
     )
+    min_valid_blocks: int = field(
+        metadata={
+            "name": "MinValidBlocks",
+            "type": "Element",
+            "namespace": "",
+        }
+    )
     memory: int = field(
         default=256,
         metadata={
             "name": "Memory",
-            "type": "Element",
-            "namespace": "",
-        },
-    )
-    verbose: int = field(
-        default=0,
-        metadata={
-            "name": "Verbose",
-            "type": "Element",
-            "namespace": "",
-        },
-    )
-    report_level: int = field(
-        default=0,
-        metadata={
-            "name": "ReportLevel",
             "type": "Element",
             "namespace": "",
         },
@@ -2659,8 +2640,6 @@ class FullAccuracyPostProcessingConfType:
     quality_threshold_for_automatic_mode
         R squared quality threshold
     residual_shift_fitting_model
-    min_valid_blocks
-        Minimum Percentage of Valid Blocks
     weight_threshold_refine_rg
     weight_threshold_refine_az
     """
@@ -2700,14 +2679,6 @@ class FullAccuracyPostProcessingConfType:
             "type": "Element",
             "namespace": "",
         }
-    )
-    min_valid_blocks: int = field(
-        default=50,
-        metadata={
-            "name": "MinValidBlocks",
-            "type": "Element",
-            "namespace": "",
-        },
     )
     weight_threshold_refine_rg: float = field(
         metadata={
@@ -3461,6 +3432,16 @@ class Bpsl1CoreProcessorConfType(BaseConfType):
 
 @dataclass(kw_only=True)
 class DataRefinementConfType:
+    """
+    Parameters
+    ----------
+    data_refinement_mode
+    full_accuracy_conf
+    coreg_reference_polarization
+    save_diagnostics
+        Enable save of diagnostics files
+    """
+
     class Meta:
         target_namespace = "aresysConfTypes"
 
@@ -3483,6 +3464,14 @@ class DataRefinementConfType:
         default=None,
         metadata={
             "name": "CoregReferencePolarization",
+            "type": "Element",
+            "namespace": "",
+        },
+    )
+    save_diagnostics: None | bool = field(
+        default=None,
+        metadata={
+            "name": "SaveDiagnostics",
             "type": "Element",
             "namespace": "",
         },

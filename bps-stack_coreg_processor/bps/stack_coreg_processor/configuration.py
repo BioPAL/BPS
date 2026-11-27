@@ -50,18 +50,16 @@ class GeneralCoregStackProcessorInternalConfiguration:
 class FullAccuracyPreProcessingConfType:
     """Configuration of the pre-processing step for Full-Accuracy coregistration."""
 
+    min_valid_blocks: int  # Set from AUX-PPS.
     enable_common_band_range_filter: int = 0
     range_max_shift: int = 5
     azimuth_max_shift: int = 5
     range_block_size: int = 51
     azimuth_block_size: int = 101
-    coarse_input: int = 0
     range_min_overlap: int = 0
     azimuth_min_overlap: int = 0
     fitting_quality_threshold: float = 0.0
     memory: int = 256
-    verbose: int = 0
-    report_level: int = 0
 
 
 @dataclass
@@ -79,7 +77,6 @@ class FullAccuracyPostProcessingConfType:
 
     enable_automatic_mode: bool
     quality_threshold_for_automatic_mode: float  # Set from AUX-PPS.
-    min_valid_blocks: int  # Set from AUX-PPS.
     residual_shift_fitting_model: ResidualShiftFittingModel
     weight_threshold_refine_rg: float = 0.01
     weight_threshold_refine_az: float = 0.01
@@ -101,6 +98,7 @@ class DataRefinementConfType:
     data_refinement_mode: DataRefinementMode
     full_accuracy_conf: FullAccuracyConfType
     coreg_reference_polarization: EPolarization  # Set from AUX-PPS.
+    save_diagnostics: bool = False
 
 
 @dataclass
