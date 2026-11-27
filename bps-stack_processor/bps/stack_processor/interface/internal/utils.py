@@ -169,7 +169,7 @@ def fill_full_accuracy_preproc_conf(
         azimuth_min_overlap=coreg_conf.azimuth_min_overlap,
         range_max_shift=coreg_conf.range_max_shift,
         range_block_size=coreg_conf.range_block_size,
-        report_level=_aux_pps_debug_flag_to_coreg_report_level(coreg_conf.export_debug_products_flag),
+        min_valid_blocks=coreg_conf.min_valid_blocks,
     )
 
 
@@ -198,7 +198,6 @@ def fill_full_accuracy_postproc_conf(
     return FullAccuracyPostProcessingConfType(
         enable_automatic_mode=coreg_conf.coregistration_method is common.CoregistrationMethodType.AUTOMATIC,
         quality_threshold_for_automatic_mode=coreg_conf.fitting_quality_threshold,
-        min_valid_blocks=coreg_conf.min_valid_blocks,
         residual_shift_fitting_model=ResidualShiftFittingModel.NON_STATIONARY_AREAS
         if nonstationary_flag
         else ResidualShiftFittingModel.MODEL_BASED,
@@ -276,6 +275,7 @@ def fill_data_refinement_conf(
         data_refinement_mode=DataRefinementMode.FULL_ACCURACY,
         full_accuracy_conf=fill_full_accuracy_conf(aux_pps, coregistration_method),
         coreg_reference_polarization=coreg_conf.polarization_used,
+        save_diagnostics=coreg_conf.export_debug_products_flag,
     )
 
 
@@ -314,17 +314,3 @@ def fill_stack_coreg_processor_input_files(
             zip(stack_pre_proc_output_products, coreg_output_products)
         )
     )
-
-
-def _aux_pps_debug_flag_to_coreg_report_level(
-    export_debug_products_flag: bool,
-    *,
-    nominal_level: int = 0,
-    debug_level: int = 4,
-) -> int:
-    """
-    The coregistrator offers several debug levels from 0 to 4, where 0
-    is no reporting (nominal) and 4 is run exporting debug symbols. Those
-    are the only reporting levels supported by STA_P.
-    """
-    return debug_level if export_debug_products_flag else nominal_level

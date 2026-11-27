@@ -88,16 +88,14 @@ def translate_full_accuracy_preproc_conf_to_model(
     """
     return are_conf.FullAccuracyPreProcessingConfType(
         enable_common_band_range_filter=conf.enable_common_band_range_filter,
+        min_valid_blocks=conf.min_valid_blocks,
         range_max_shift=conf.range_max_shift,
         azimuth_max_shift=conf.azimuth_max_shift,
         range_block_size=conf.range_block_size,
         azimuth_block_size=conf.azimuth_block_size,
-        coarse_input=conf.coarse_input,
         range_min_overlap=conf.range_min_overlap,
         azimuth_min_overlap=conf.azimuth_min_overlap,
         memory=conf.memory,
-        verbose=conf.verbose,
-        report_level=conf.report_level,
     )
 
 
@@ -153,7 +151,6 @@ def translate_full_accuracy_postproc_conf_type_to_model(
         weight_threshold_refine_rg=conf.weight_threshold_refine_rg,
         weight_threshold_refine_az=conf.weight_threshold_refine_az,
         quality_threshold_for_automatic_mode=conf.quality_threshold_for_automatic_mode,
-        min_valid_blocks=conf.min_valid_blocks,
         non_stationary_coreg_conf=translate_non_stationary_coreg_conf(conf.non_stationary_coreg_conf)
         if conf.non_stationary_coreg_conf is not None
         else None,
@@ -210,6 +207,7 @@ def translate_data_refinement_conf_type_to_model(
         ),
         full_accuracy_conf=translate_full_accuracy_conf_type_to_model(conf.full_accuracy_conf),
         coreg_reference_polarization=are_conf.PolarizationType(conf.coreg_reference_polarization.value),
+        save_diagnostics=conf.save_diagnostics,
     )
 
 
