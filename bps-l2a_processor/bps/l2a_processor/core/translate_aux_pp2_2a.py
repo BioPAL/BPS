@@ -102,8 +102,12 @@ def translate_model_to_fh_conf(
         spectral_decorrelation_compensation_flag=translate_common.translate_bool(
             conf.spectral_decorrelation_compensation_flag
         ),
-        correct_terrain_slopes_flag=translate_common.translate_bool(conf.correct_terrain_slopes_flag),
         snr_decorrelation_compensation_flag=translate_common.translate_bool(conf.snrdecorrelation_compensation_flag),
+        correct_terrain_slopes_flag=translate_common.translate_bool(conf.correct_terrain_slopes_flag),
+        forest_masking_flag=translate_common.translate_bool(conf.forest_masking_flag),
+        polinsar_ground_phase_correction_flag=translate_common.translate_bool(
+            conf.polinsar_ground_phase_correction_flag
+        ),
         normalised_height_estimation_range=MinMaxType(
             min=conf.normalised_height_estimation_range.min,
             max=conf.normalised_height_estimation_range.max,
@@ -134,7 +138,16 @@ def translate_model_to_fh_conf(
             min=conf.vertical_wavenumber_validvalues_limits.min.value,
             max=conf.vertical_wavenumber_validvalues_limits.max.value,
         ),
+        three_days_pair_vertical_wavenumber_limits=MinMaxType(
+            min=conf.three_days_pair_vertical_wavenumber_limits.min.value,
+            max=conf.three_days_pair_vertical_wavenumber_limits.max.value,
+        ),
+        six_days_pair_vertical_wavenumber_limits=MinMaxType(
+            min=conf.six_days_pair_vertical_wavenumber_limits.min.value,
+            max=conf.six_days_pair_vertical_wavenumber_limits.max.value,
+        ),
         lower_height_limit=conf.lower_height_limit.value,
+        forest_height_averaging_method=L2aFHConf.ForestHeightAveragingMethod(conf.forest_height_averaging_method.value),
         upsampling_factor=conf.upsampling_factor,
         compression_options=translate_model_to_comp_fh_conf(conf.compression_options),
     )

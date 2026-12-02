@@ -38,6 +38,15 @@
 			<xsd:enumeration value="dual"/>
 		</xsd:restriction>
 	</xsd:simpleType>
+	<xsd:simpleType name="forestHeightAveragingMethodType">
+		<xsd:annotation>
+			<xsd:documentation>forest height averaging method</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="mean"/>
+			<xsd:enumeration value="median"/>
+		</xsd:restriction>
+	</xsd:simpleType>
 	<xsd:complexType name="minMaxNumType">
 		<xsd:sequence>
 			<xsd:element name="min" type="xsd:float"/>
@@ -297,6 +306,16 @@
 					<xsd:documentation>True (Default) if terrain slope correction is to be applied, False otherwise.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="forestMaskingFlag" type="bool">
+				<xsd:annotation>
+					<xsd:documentation>True if forest/non-forest map masking should be performed during L2a products merging, false otherwise.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="PolInSARgroundPhaseCorrectionFlag" type="bool">
+				<xsd:annotation>
+					<xsd:documentation>True if PolInSAR Ground Phase Correction should be performed, false otherwise.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="normalisedHeightEstimationRange">
 				<xsd:annotation>
 					<xsd:documentation>Normalized range of height values from 0 to 1, where the canopy height estimation process has to be performed.</xsd:documentation>
@@ -377,12 +396,27 @@
 			</xsd:element>
 			<xsd:element name="verticalWavenumberValidvaluesLimits" type="minMaxTypeWithUnit">
 				<xsd:annotation>
-					<xsd:documentation>Vertical wavenumber valid values limits [m], values of estimations out of this limits are discarded and set to no data value.</xsd:documentation>
+					<xsd:documentation>Limits [rad/m] of the absolute value of the vertical wavenumber of each single acquisition (not of the differences between acquisitions). Values outside these limits (both excluded) are discarded and set to no data value.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="threeDaysPairVerticalWavenumberLimits" type="minMaxTypeWithUnit">
+				<xsd:annotation>
+					<xsd:documentation>Limits [rad/m] of the absolute value of the difference between the vertical wavenumbers of the two acquisitions of a pair, for the pairs with 3 days of temporal baseline. Pairs outside these limits (both excluded) are not valid candidates for the 3 days coherence selection.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="sixDaysPairVerticalWavenumberLimits" type="minMaxTypeWithUnit">
+				<xsd:annotation>
+					<xsd:documentation>Limits [rad/m] of the absolute value of the difference between the vertical wavenumbers of the two acquisitions of a pair, for the pairs with 6 days of temporal baseline. Pairs outside these limits (both excluded) are not valid candidates for the 6 days coherence selection</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="lowerHeightLimit" type="floatWithUnit">
 				<xsd:annotation>
 					<xsd:documentation>FH estimates lower this limit [m] are discarded and set to no data value. Default 10.0 [m]</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="forestHeightAveragingMethod" type="forestHeightAveragingMethodType">
+				<xsd:annotation>
+					<xsd:documentation>Averaging method applied to the estimated forest height, in slant range coordinates. Allowed values: mean, median.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="upsamplingFactor" type="xsd:unsignedByte">
