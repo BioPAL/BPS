@@ -105,8 +105,8 @@ def translate_model_to_fh_conf(
         snr_decorrelation_compensation_flag=translate_common.translate_bool(conf.snrdecorrelation_compensation_flag),
         correct_terrain_slopes_flag=translate_common.translate_bool(conf.correct_terrain_slopes_flag),
         forest_masking_flag=translate_common.translate_bool(conf.forest_masking_flag),
-        polinsar_ground_phase_correction_flag=translate_common.translate_bool(
-            conf.polinsar_ground_phase_correction_flag
+        pol_in_sarground_phase_correction_flag=translate_common.translate_bool(
+            conf.pol_in_sarground_phase_correction_flag
         ),
         normalised_height_estimation_range=MinMaxType(
             min=conf.normalised_height_estimation_range.min,

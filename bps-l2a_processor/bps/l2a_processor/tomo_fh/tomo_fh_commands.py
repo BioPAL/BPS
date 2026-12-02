@@ -50,7 +50,10 @@ from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
     BIOMASSL2aProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 from perseo_core.timing import PreciseDateTime
@@ -349,6 +352,7 @@ class TOMO_FH:
             dem_for_lut,
             latitude_deg_for_lut,
             longitude_deg_for_lut,
+            height_above_dem_m,
         ) = geocoding_update_dem_coordinates(
             self.stack_lut_list[self.primary_image_index]["height"],
             self.stack_lut_list[self.primary_image_index]["latitude"],
@@ -366,8 +370,9 @@ class TOMO_FH:
 
         bps_logger.info("Geocoding tomo forest height and quality:")
         # Pass both foresth height and quality in a list, in order to compute it faster in a single Delaunay call
+        # Geocoding height_above_dem_m which is the estimated forest height in P1 position (forest_height is in P0)
         geocoded_list = geocoding(
-            [forest_height, forest_height_quality],
+            [height_above_dem_m, forest_height_quality],
             delaunay,
             dgg_latitude_mesh_rad,
             dgg_longitude_mesh_rad,
@@ -692,7 +697,11 @@ class TOMO_FH:
         )
 
         # main_ads_input_information
-        polarisation_list = [common.PolarisationType.HH, common.PolarisationType.VH, common.PolarisationType.VV]
+        polarisation_list = [
+            common.PolarisationType.HH,
+            common.PolarisationType.VH,
+            common.PolarisationType.VV,
+        ]
 
         acquisition_list = []
         overall_product_quality_indices = []
@@ -1569,11 +1578,23 @@ def SKPD_processing(Cov_MPMB, opt_str):
     out_str.ax = ax
     out_str.bx = bx
 
-    out_str.Ra = [ax[0] * Ro[0] + (1 - ax[0]) * Ro[1], ax[-1] * Ro[0] + (1 - ax[-1]) * Ro[1]]
-    out_str.Rb = [bx[0] * Ro[0] + (1 - bx[0]) * Ro[1], bx[-1] * Ro[0] + (1 - bx[-1]) * Ro[1]]
+    out_str.Ra = [
+        ax[0] * Ro[0] + (1 - ax[0]) * Ro[1],
+        ax[-1] * Ro[0] + (1 - ax[-1]) * Ro[1],
+    ]
+    out_str.Rb = [
+        bx[0] * Ro[0] + (1 - bx[0]) * Ro[1],
+        bx[-1] * Ro[0] + (1 - bx[-1]) * Ro[1],
+    ]
 
-    out_str.Ca = [-(1 - ax[0]) * Co[0] + ax[0] * Co[1], -(1 - ax[-1]) * Co[0] + ax[-1] * Co[1]]
-    out_str.Cb = [(1 - bx[0]) * Co[0] - bx[0] * Co[1], (1 - bx[-1]) * Co[0] - bx[-1] * Co[1]]
+    out_str.Ca = [
+        -(1 - ax[0]) * Co[0] + ax[0] * Co[1],
+        -(1 - ax[-1]) * Co[0] + ax[-1] * Co[1],
+    ]
+    out_str.Cb = [
+        (1 - bx[0]) * Co[0] - bx[0] * Co[1],
+        (1 - bx[-1]) * Co[0] - bx[-1] * Co[1],
+    ]
 
     out_str.full_rank_Ra = [
         np.linalg.cond(out_str.Ra[0]) < np.linalg.cond(out_str.Ra[1]),

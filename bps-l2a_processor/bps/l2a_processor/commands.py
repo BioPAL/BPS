@@ -245,6 +245,7 @@ def run_l2a_processing(
                     "azimuthTerrainSlope",
                     "waveNumbers",
                     "skpCalibrationPhaseScreen",
+                    "skpCalibrationPhaseScreenQuality",
                     "flatteningPhaseScreen",
                 ]:
                     nan_mask = data == FLOAT_NODATA_VALUE

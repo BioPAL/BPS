@@ -21,12 +21,18 @@ import numpy as np
 import numpy.typing as npt
 from arepytools.geometry.conversions import llh2xyz, xyz2llh
 from arepytools.geometry.ellipsoid import WGS84
-from arepytools.geometry.generalsarorbit import GeneralSarOrbit, create_general_sar_orbit
+from arepytools.geometry.generalsarorbit import (
+    GeneralSarOrbit,
+    create_general_sar_orbit,
+)
 from arepytools.io.metadata import StateVectors
 from bps.common import bps_logger
 from bps.common.fnf_utils import FnFMask
 from bps.l2a_processor.core.aux_pp2_2a import CalibrationScreenType, GeneralConf
-from bps.transcoder.sarproduct.biomass_l2aproduct_writer import COMPRESSION_SCHEMA_MDS_ZSTD, INT_NODATA_VALUE
+from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
+    COMPRESSION_SCHEMA_MDS_ZSTD,
+    INT_NODATA_VALUE,
+)
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
 from bps.transcoder.utils.time_conversions import pdt_to_compact_date
 from osgeo import gdal, ogr
@@ -709,7 +715,7 @@ def build_filtering_sparse_matrices(
     decimation_factor_rg: int,
     full_averaging_window_size_az: int,
     decimation_factor_az: int,
-) -> tuple[np.ndarray, int, np.ndarray, int]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Compute sparse filtering matrices in slant range and azimuth
 
@@ -979,7 +985,16 @@ def geocoding_update_dem_coordinates(
     emphasized_forest_height: float | np.ndarray,
     dgg_latitude_axis_rad,
     dgg_longitude_axis_rad,
-) -> tuple[Delaunay, np.ndarray, np.ndarray]:
+) -> tuple[
+    Delaunay,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+]:
     """Geocoding first step: update dem coordinates
         Note: A preliminary interpolation step is needed to bring DEM latitude-longitude-height
         onto the same L1c grid (the subsampled grid after multilook)
@@ -1028,6 +1043,8 @@ def geocoding_update_dem_coordinates(
         Interpolated over subsampled multilook axes  N_az_sub, N_rg_sub]
     dem_longitude_deg:np.ndarray
         Interpolated over subsampled multilook axes  N_az_sub, N_rg_sub]
+    height_above_dem_m: np.ndarray
+        is the updated emphasized_forest_height over P1 position
     """
 
     # Geocoding STEP 1/4: initialization (DEM interpolation and GSO initialization)
@@ -1128,6 +1145,29 @@ def geocoding_update_dem_coordinates(
 
     bps_logger.info("Geocoding initialization: prepare interpolator")
     start_time = datetime.now()
+
+    # Height of P1 over the DEM under it (δz of Fig.12 = δz_tomo + residual height to reach the DEM under P1):
+    # the DEM at the P1 lat/lon is interpolated from the scattered DEM points P0 (not a regular grid:
+    # parallel_reinterpolate cannot be used here). Must be done before the Delaunay: it can add invalid
+    # pixels (P1 outside the hull of the P0 points) to the mask.
+    # DEM height under P1 (at the P1 lat/lon), interpolated from the scattered DEM points P0
+    dem_valid_mask_p0 = dem_valid_values_mask.copy()  # DEM validity only, before the & valid_p1_mask update
+
+    dem_height_at_p1_m = np.full(dem_height_m.shape, np.nan)
+    dem_height_at_p1_m[dem_valid_values_mask] = LinearNDInterpolator(
+        np.column_stack([dem_latitude_rad[dem_valid_mask_p0], dem_longitude_rad[dem_valid_mask_p0]]),
+        dem_height_m[dem_valid_mask_p0],
+    )(
+        p1_llh_rad_mat[0][dem_valid_values_mask],
+        p1_llh_rad_mat[1][dem_valid_values_mask],
+    )
+
+    # Height of P1 over the DEM under it (δz of Fig.12 = δz_tomo + MANCA): ellipsoidal height of P1 minus DEM at the P1 lat/lon
+    p1_height_m = p1_llh_rad_mat[2]
+    height_above_dem_m = p1_height_m - dem_height_at_p1_m
+
+    dem_valid_values_mask = dem_valid_values_mask & np.isfinite(height_above_dem_m)
+
     # Geocoding STEP 3/4: interpolation over DGG
     delaunay = Delaunay(
         np.array(
@@ -1156,6 +1196,7 @@ def geocoding_update_dem_coordinates(
         dem_height_m,
         np.rad2deg(dem_latitude_rad),
         np.rad2deg(dem_longitude_rad),
+        height_above_dem_m,
     )
 
 
@@ -1620,7 +1661,10 @@ def parallel_build_screen_exp_sin_cos(data_lst, axis1_in, axis2_in, axis1_out, a
 
     results_lst = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=multiprocessing.cpu_count()) as executor:
-        for number, res in zip(execution_lst, executor.map(lambda f: build_screen_core_sin_cos(*f), execution_lst)):
+        for number, res in zip(
+            execution_lst,
+            executor.map(lambda f: build_screen_core_sin_cos(*f), execution_lst),
+        ):
             results_lst.append(res)
 
     return results_lst
@@ -1646,8 +1690,24 @@ def build_screen_core_sin_cos(data, dx_az, dx_rg, sx_az, sx_rg):
     return np.exp(
         1j
         * np.arctan2(
-            _linear_interpolation_2d(np.sin(data), dx_az, dx_rg, sx_az, sx_rg, fill_value=0.0, tolerance=0.0000001),
-            _linear_interpolation_2d(np.cos(data), dx_az, dx_rg, sx_az, sx_rg, fill_value=0.0, tolerance=0.0000001),
+            _linear_interpolation_2d(
+                np.sin(data),
+                dx_az,
+                dx_rg,
+                sx_az,
+                sx_rg,
+                fill_value=0.0,
+                tolerance=0.0000001,
+            ),
+            _linear_interpolation_2d(
+                np.cos(data),
+                dx_az,
+                dx_rg,
+                sx_az,
+                sx_rg,
+                fill_value=0.0,
+                tolerance=0.0000001,
+            ),
         )
     ).astype(np.complex64)
 

@@ -247,7 +247,7 @@ class L2aFHConf:
     snr_decorrelation_compensation_flag: bool
     correct_terrain_slopes_flag: bool
     forest_masking_flag: bool
-    polinsar_ground_phase_correction_flag: bool
+    pol_in_sarground_phase_correction_flag: bool
     normalised_height_estimation_range: MinMaxType
     normalised_wavenumber_estimation_range: MinMaxNumType
     ground_to_volume_ratio_range: MinMaxNumType
