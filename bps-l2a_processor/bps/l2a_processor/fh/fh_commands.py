@@ -70,8 +70,12 @@ from bps.transcoder.sarproduct.l2_annotations import (
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 from perseo_core.timing import PreciseDateTime
+from scipy.ndimage import median_filter, uniform_filter
 
 LIGHTSPEED = 299792458
+
+# FH is estimated at product_resolution / FACTOR and averaged to product_resolution after estimation
+FH_ESTIMATION_RESOLUTION_FACTOR = 2
 
 
 class FH:
@@ -196,7 +200,6 @@ class FH:
         bps_logger.info(
             f"Terrain slopes correction {'enabled' if self.aux_pp2_2a.fh.correct_terrain_slopes_flag else 'disabled'} in AUX PP2 2A"
         )
-
         (
             coherence_for_baseline_combinations,
             vertical_wavenumbers,  # Terrain corrected
@@ -205,6 +208,7 @@ class FH:
             resolution_rg,
             axis_az_subsampling_indexes,
             axis_rg_subsampling_indexes,
+            size_uniform_filter,
         ) = coherence_estimation(
             self.scs_pol_list_calibrated,
             self.scs_axes_dict["scs_axis_sr_s"],
@@ -230,7 +234,7 @@ class FH:
             self.aux_pp2_2a.fh.product_resolution,
             self.aux_pp2_2a.fh.upsampling_factor,
             self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits,
-            self.aux_pp2_2a.fh.polinsar_ground_phase_correction_flag,
+            self.aux_pp2_2a.fh.pol_in_sarground_phase_correction_flag,
             self.aux_pp2_2a.fh.spectral_decorrelation_compensation_flag,
         )
 
@@ -253,6 +257,52 @@ class FH:
             self.aux_pp2_2a.fh.temporal_decorrelation_ground_to_volume_ratio,
             self.aux_pp2_2a.fh.three_days_pair_vertical_wavenumber_limits,
             self.aux_pp2_2a.fh.six_days_pair_vertical_wavenumber_limits,
+        )
+
+        def nan_uniform_filter(data, size, method="mean"):
+            valid = np.isfinite(data)
+            data_filled = np.where(valid, data, 0)
+
+            if method == "mean":
+                numerator = uniform_filter(data_filled, size=size, mode="constant", cval=0.0)
+                denominator = uniform_filter(valid.astype(float), size=size, mode="constant", cval=0.0)
+            if method == "median":
+                numerator = median_filter(data_filled, size=size, mode="constant", cval=0.0)
+                denominator = median_filter(valid.astype(float), size=size, mode="constant", cval=0.0)
+
+            # Valid-pixel fraction below which a window counts as empty. Fractions are k / size**2 (k = valid pixels), so the
+            # smallest non-empty one is 1 / size**2; half of it sits halfway between that and 0 and rejects the ~1e-16
+            # rounding residue left by the running sums of uniform_filter in the empty regions.
+            min_valid_fraction = 0.5 / size**2
+            result = np.divide(
+                numerator,
+                denominator,
+                out=np.full_like(numerator, np.nan),
+                where=denominator > min_valid_fraction,
+            )
+            return result
+
+        if self.aux_pp2_2a.fh.forest_masking_flag:
+            bps_logger.info("Radar Coordinates Forest Height FnF Masking")
+            forest_mask = parallel_reinterpolate(
+                [self.stack_lut_list[self.primary_image_index]["skpCalibrationPhaseScreenQuality"]],
+                self.stack_lut_axes_dict["axis_primary_az_s"],
+                self.stack_lut_axes_dict["axis_primary_sr_s"],
+                self.scs_axes_dict["scs_axis_az_s"][axis_az_subsampling_indexes],
+                self.scs_axes_dict["scs_axis_sr_s"][axis_rg_subsampling_indexes],
+                fill_value=0,
+            )[0]
+            forest_height = np.where(forest_mask, forest_height, np.nan)
+
+        forest_height = nan_uniform_filter(
+            forest_height,
+            size=size_uniform_filter,
+            method=self.aux_pp2_2a.fh.forest_height_averaging_method.value,
+        )
+        forest_height_quality = nan_uniform_filter(
+            forest_height_quality,
+            size=size_uniform_filter,
+            method=self.aux_pp2_2a.fh.forest_height_averaging_method.value,
         )
 
         bps_logger.info(
@@ -296,6 +346,7 @@ class FH:
             dem_for_lut,
             latitude_deg_for_lut,
             longitude_deg_for_lut,
+            height_above_dem_m,  # is the foresth height updated in P1
         ) = geocoding_update_dem_coordinates(
             self.stack_lut_list[self.primary_image_index]["height"],
             self.stack_lut_list[self.primary_image_index]["latitude"],
@@ -313,8 +364,9 @@ class FH:
 
         bps_logger.info("Geocoding forest height and quality:")
         # Pass both foresth height and quality in a list, in order to compute it faster in a single Delaunay call
+        # Geocoding height_above_dem_m which is the estimated forest height in P1 position (forest_height is in P0)
         geocoded_list = geocoding(
-            [forest_height, forest_height_quality],
+            [height_above_dem_m, forest_height_quality],
             delaunay,
             dgg_latitude_mesh_rad,
             dgg_longitude_mesh_rad,
@@ -906,7 +958,7 @@ class FH:
 
 
 def coherence_estimation(
-    scs_pol_list: list[np.ndarray],
+    scs_pol_list: list[list[np.ndarray]],
     scs_axis_sr_s: list[np.ndarray],
     scs_axis_az_s: list[np.ndarray],
     denoising_pol_list: list[list[np.ndarray]],
@@ -923,7 +975,7 @@ def coherence_estimation(
     product_resolution: float,
     upsampling_factor: int,
     vertical_wavenumber_valid_values_limits: MinMaxType,
-    polinsar_ground_phase_correction_flag: bool,
+    pol_in_sarground_phase_correction_flag: bool,
     spectral_decorr_compensation_flag: bool,
 ) -> tuple[
     np.ndarray,
@@ -933,6 +985,7 @@ def coherence_estimation(
     float,
     np.ndarray,
     np.ndarray,
+    int,
 ]:
     """
     Coherence estimation
@@ -993,7 +1046,7 @@ def coherence_estimation(
         Upsampling factor for covariance, in azimuth and range directions
     vertical_wavenumber_valid_values_limits: MinMaxType,
         min and max values of valid vertical wavenumbers, values outside will be masked out
-    polinsar_ground_phase_correction_flag: bool,
+    pol_in_sarground_phase_correction_flag: bool,
         Flag to enable the PolInSAR Ground Phase correction:
         a ground phase screen phi0 is estimated for each 3-day and 6-day acquisition pair and applied to the
         coherences of the same pairs.
@@ -1001,7 +1054,7 @@ def coherence_estimation(
         so that they are intact when phi0 is estimated
     spectral_decorr_compensation_flag: bool,
         Flag to apply the spectral decorrelation compensation to the computed phase screens
-        (used only if polinsar_ground_phase_correction_flag = True)
+        (used only if pol_in_sarground_phase_correction_flag = True)
 
     Returns
     -------
@@ -1038,12 +1091,15 @@ def coherence_estimation(
     num_imms = len(scs_pol_list[0])
 
     # Compute averraging windows sizes, decimation factors and number of looks
+    bps_logger.info(
+        f"    FH is estimated at product_resolution / FH_ESTIMATION_RESOLUTION_FACTOR = {product_resolution / FH_ESTIMATION_RESOLUTION_FACTOR} [m]"
+    )
     (averaging_window_size_az, averaging_window_size_rg, _) = averaging_windows_sizes(
         b_az,
         b_rg,
-        1 / (scs_axis_az_s[1] - scs_axis_az_s[0]),
-        1 / (scs_axis_sr_s[1] - scs_axis_sr_s[0]),
-        product_resolution,
+        float(1 / (scs_axis_az_s[1] - scs_axis_az_s[0])),
+        float(1 / (scs_axis_sr_s[1] - scs_axis_sr_s[0])),
+        product_resolution / FH_ESTIMATION_RESOLUTION_FACTOR,  # FH is estimated at product_resolution / FACTOR
         average_az_velocity,
         np.nanmean(incidence_angle_rad),
     )
@@ -1053,8 +1109,24 @@ def coherence_estimation(
     decimation_factor_rg = int(np.ceil(averaging_window_size_rg / upsampling_factor))
     decimation_factor_az = int(np.ceil(averaging_window_size_az / upsampling_factor))
 
-    bps_logger.info(f"    decimation factor used in range direction: {decimation_factor_rg}")
+    one_sided_averaging_window_size_rg = (averaging_window_size_rg + 1) // 2
+    one_sided_averaging_window_size_az = (averaging_window_size_az + 1) // 2
+
+    # bps_logger.info(f"    averaging window applied in azimuth: {2 * one_sided_averaging_window_size_az - 1} samples")
+    # bps_logger.info(f"    averaging window applied in range: {2 * one_sided_averaging_window_size_rg - 1} samples")
+
     bps_logger.info(f"    decimation factor used in azimuth direction: {decimation_factor_az}")
+    bps_logger.info(f"    decimation factor used in range direction: {decimation_factor_rg}")
+
+    n_az = (
+        FH_ESTIMATION_RESOLUTION_FACTOR * averaging_window_size_az - (2 * one_sided_averaging_window_size_az - 1)
+    ) / decimation_factor_az + 1
+    n_rg = (
+        FH_ESTIMATION_RESOLUTION_FACTOR * averaging_window_size_rg - (2 * one_sided_averaging_window_size_rg - 1)
+    ) / decimation_factor_rg + 1
+    size_az = 2 * int(np.ceil((n_az - 1) / 2)) + 1
+    size_rg = 2 * int(np.ceil((n_rg - 1) / 2)) + 1
+    size_uniform_filter = min(size_az, size_rg)
 
     # prepare sparse matriced for the MPMB covariance estimation
     (
@@ -1070,23 +1142,8 @@ def coherence_estimation(
         averaging_window_size_az,
         decimation_factor_az,
     )
-
     num_az_subsampled = axis_az_subsampling_indexes.size
     num_rg_subsampled = axis_rg_subsampling_indexes.size
-
-    spacing_az_m = average_az_velocity * (scs_axis_az_s[1] - scs_axis_az_s[0])
-    spacing_rg_ground_m = (
-        LIGHTSPEED / 2 * (scs_axis_sr_s[1] - scs_axis_sr_s[0]) / np.sin(np.nanmean(incidence_angle_rad))
-    )
-    applied_az = fa_normalized.getnnz(axis=1).max()
-    applied_rg = fr_normalized_transposed.getnnz(axis=0).max()
-    bps_logger.info(
-        f"    pixel spacing: azimuth {spacing_az_m:.2f} m, ground range {spacing_rg_ground_m:.2f} m (mean incidence); "
-        f"averaging window {applied_az} x {applied_rg} samples = {applied_az * spacing_az_m:.0f} x "
-        f"{applied_rg * spacing_rg_ground_m:.0f} m; output pitch {decimation_factor_az * spacing_az_m:.0f} x "
-        f"{decimation_factor_rg * spacing_rg_ground_m:.0f} m"
-    )
-    # NEW ALGORITHM DEBUG END
 
     # Polarimetric-interferometric covariance estimation
     # note that Input to mpmb_covariance_estimation should be a list of pols containing a list of acq
@@ -1132,8 +1189,8 @@ def coherence_estimation(
         )
 
     # WithOUT the PolInSAR Ground Screens correction, the vertical wavenumbers not valud values are discarded here,
-    # If polinsar_ground_phase_correction_flag, didcarding is done after phi0 estimation
-    if not polinsar_ground_phase_correction_flag:
+    # If pol_in_sarground_phase_correction_flag, didcarding is done after phi0 estimation
+    if not pol_in_sarground_phase_correction_flag:
         _discard_out_of_range_wavenumbers(vertical_wavenumber_list, vertical_wavenumber_valid_values_limits)
 
     # Preliminary LUTs interpolation
@@ -1188,7 +1245,7 @@ def coherence_estimation(
     cos_terrain_corrected_incidence_angle = np.cos(incidence_angle_rad - terrain_slope_rad).astype(np.float32)
 
     # PolInSAR Ground Phase correction: estimate the ground phase screen phi0 of each 3-day and 6-day acquisition pair. It is done here, after the interpolation of the LUTs, because phi0 is on the coherence grid
-    if polinsar_ground_phase_correction_flag:
+    if pol_in_sarground_phase_correction_flag:
         phi0_list = []
         # All the acquisition pairs [i, j] at 3 and 6 days distance: phi0_list is index-aligned with this list
         acquisition_pairs_3_6_days = get_acquisition_pairs_3_6_days(num_imms)
@@ -1238,7 +1295,7 @@ def coherence_estimation(
 
     #  PolInSAR ground phase correction: rotate the coherences of the 3-day and 6-day pairs by phi0
     # (the other, not used baseline combinations are left unchanged).
-    if polinsar_ground_phase_correction_flag:
+    if pol_in_sarground_phase_correction_flag:
         bps_logger.info(
             f"Apply PolInSAR Ground Screens for each 3 and 6 days acquisition pairs {acquisition_pairs_3_6_days}"
         )
@@ -1273,7 +1330,7 @@ def coherence_estimation(
 
     # With the PolInSAR Ground Screens correction, the vertical wavenumbers must be intact until phi0 has been estimated and applied,
     # so the discarding of the ones out of limits is done here; without the phi0 correction it is done above
-    if polinsar_ground_phase_correction_flag:
+    if pol_in_sarground_phase_correction_flag:
         _discard_out_of_range_wavenumbers(vertical_wavenumber_list, vertical_wavenumber_valid_values_limits)
 
     bps_logger.info(
@@ -1290,6 +1347,7 @@ def coherence_estimation(
         resolution_rg,
         axis_az_subsampling_indexes,
         axis_rg_subsampling_indexes,
+        size_uniform_filter,
     )
 
 
@@ -2480,78 +2538,3 @@ def _discard_out_of_range_wavenumbers(
         bps_logger.warning(
             f"        {num_removed_pixels / vertical_wavenumber_list[idx_acq].size * 100:2.3f}% of vertical wavenumbers pixels removed for acquisition {idx_acq + 1} of {len(vertical_wavenumber_list)}"
         )
-
-
-# def __build_block_multilook_sparse_matrices_debug(
-#     num_az_in: int,
-#     num_rg_in: int,
-#     cell_size_az: int,
-#     cell_size_rg: int,
-# ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-#     """
-#     NEW ALGORITHM DEBUG.
-#     Sparse averaging matrices of a block multilook, to be used in place of the ones of build_filtering_sparse_matrices
-#     (same outputs, in the same order and formats).
-
-#     It reproduces the multilook of the prototype of the author of the new algorithm, i.e. a boxcar filter
-#     scipy.ndimage.uniform_filter(size=cell_size) sampled at [cell_size // 2 :: cell_size]: in each direction the
-#     pixel k is the average of the input samples [k * cell_size, (k + 1) * cell_size), so the cells do not overlap,
-#     odd and even sizes are both exact and the number of pixels is len(range(cell_size // 2, num_in, cell_size)).
-#     If the last cell is not complete, only its samples inside the image are averaged. The input samples after the
-#     last cell are not used.
-
-#     Parameters
-#     ----------
-#     num_az_in: int
-#         Input azimuth matrix dimension
-#     num_rg_in: int
-#         Input slant range matrix dimension
-#     cell_size_az: int
-#         Size of the multilook cell in azimuth direction [samples]
-#     cell_size_rg: int
-#         Size of the multilook cell in slant range direction [samples]
-
-#     Returns
-#     -------
-#     fa_normalized: np.ndarray
-#         Azimuth normalized sparse matrix, of dimensions [num_az_out x num_az_in]
-#     axis_az_subsampling_indexes: np.ndarray
-#         indices for the original azimuth axis, to obtain the multilooked axis: cell_size_az // 2 + k * cell_size_az
-#     fr_normalized_transposed: np.ndarray
-#         Slant range normalized sparse matrix, of dimensions [num_rg_in x num_rg_out]
-#     axis_rg_subsampling_indexes: np.ndarray
-#         indices for the original slant range axis, to obtain the multilooked axis: cell_size_rg // 2 + k * cell_size_rg
-#         (for an even size it is half a sample after the centre of the cell, as in the prototype)
-#     """
-#     from scipy.sparse import csr_matrix
-
-#     def block_averaging_matrix(num_in: int, cell_size: int):
-#         axis_subsampling_indexes = np.arange(cell_size // 2, num_in, cell_size)
-#         # Input samples of each cell: one row for each pixel, one column for each sample of the cell
-#         col = (axis_subsampling_indexes - cell_size // 2)[:, np.newaxis] + np.arange(
-#             cell_size
-#         )[np.newaxis, :]
-#         row = np.broadcast_to(
-#             np.arange(axis_subsampling_indexes.size)[:, np.newaxis], col.shape
-#         )
-#         ok_mask = col < num_in
-#         weights = ok_mask / np.sum(ok_mask, axis=1, keepdims=True)
-#         normalized_matrix = csr_matrix(
-#             (weights[ok_mask], (row[ok_mask], col[ok_mask])),
-#             shape=(axis_subsampling_indexes.size, num_in),
-#         )
-#         return normalized_matrix, axis_subsampling_indexes
-
-#     fa_normalized, axis_az_subsampling_indexes = block_averaging_matrix(
-#         num_az_in, int(cell_size_az)
-#     )
-#     fr_normalized, axis_rg_subsampling_indexes = block_averaging_matrix(
-#         num_rg_in, int(cell_size_rg)
-#     )
-
-#     return (
-#         fa_normalized,
-#         axis_az_subsampling_indexes,
-#         fr_normalized.T,
-#         axis_rg_subsampling_indexes,
-#     )
