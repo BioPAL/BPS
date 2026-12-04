@@ -130,6 +130,7 @@ def translate_model_to_fh_conf(
         temporal_decorrelation_ground_to_volume_ratio=conf.temporal_decorrelation_ground_to_volume_ratio,
         residual_decorrelation=conf.residual_decorrelation,
         product_resolution=conf.product_resolution.value,
+        coherence_estimation_resolution_factor=conf.coherence_estimation_resolution_factor,
         uncertainty_valid_values_limits=MinMaxType(
             min=conf.uncertainty_validvalues_limits.min.value,
             max=conf.uncertainty_validvalues_limits.max.value,

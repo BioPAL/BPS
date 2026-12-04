@@ -74,9 +74,6 @@ from scipy.ndimage import median_filter, uniform_filter
 
 LIGHTSPEED = 299792458
 
-# FH is estimated at product_resolution / FACTOR and averaged to product_resolution after estimation
-FH_ESTIMATION_RESOLUTION_FACTOR = 2
-
 
 class FH:
     """Forest height L2a Processor"""
@@ -236,6 +233,7 @@ class FH:
             self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits,
             self.aux_pp2_2a.fh.pol_in_sarground_phase_correction_flag,
             self.aux_pp2_2a.fh.spectral_decorrelation_compensation_flag,
+            self.aux_pp2_2a.fh.coherence_estimation_resolution_factor,
         )
 
         forest_height, forest_height_quality = forest_height_inversion(
@@ -977,6 +975,7 @@ def coherence_estimation(
     vertical_wavenumber_valid_values_limits: MinMaxType,
     pol_in_sarground_phase_correction_flag: bool,
     spectral_decorr_compensation_flag: bool,
+    coherence_estimation_resolution_factor: int,
 ) -> tuple[
     np.ndarray,
     list[np.ndarray],
@@ -1055,6 +1054,8 @@ def coherence_estimation(
     spectral_decorr_compensation_flag: bool,
         Flag to apply the spectral decorrelation compensation to the computed phase screens
         (used only if pol_in_sarground_phase_correction_flag = True)
+    coherence_estimation_resolution_factor: int,
+        Resolution factor for the coherence estimation: coherence is estimated at productResolution/coherenceEstimationResolutionFactor meters.
 
     Returns
     -------
@@ -1092,14 +1093,14 @@ def coherence_estimation(
 
     # Compute averraging windows sizes, decimation factors and number of looks
     bps_logger.info(
-        f"    FH is estimated at product_resolution / FH_ESTIMATION_RESOLUTION_FACTOR = {product_resolution / FH_ESTIMATION_RESOLUTION_FACTOR} [m]"
+        f"    FH is estimated at productResolution / coherenceEstimationResolutionFactor = {product_resolution / coherence_estimation_resolution_factor} [m]"
     )
     (averaging_window_size_az, averaging_window_size_rg, _) = averaging_windows_sizes(
         b_az,
         b_rg,
         float(1 / (scs_axis_az_s[1] - scs_axis_az_s[0])),
         float(1 / (scs_axis_sr_s[1] - scs_axis_sr_s[0])),
-        product_resolution / FH_ESTIMATION_RESOLUTION_FACTOR,  # FH is estimated at product_resolution / FACTOR
+        product_resolution / coherence_estimation_resolution_factor,  # FH is estimated at product_resolution / FACTOR
         average_az_velocity,
         np.nanmean(incidence_angle_rad),
     )
@@ -1119,10 +1120,10 @@ def coherence_estimation(
     bps_logger.info(f"    decimation factor used in range direction: {decimation_factor_rg}")
 
     n_az = (
-        FH_ESTIMATION_RESOLUTION_FACTOR * averaging_window_size_az - (2 * one_sided_averaging_window_size_az - 1)
+        coherence_estimation_resolution_factor * averaging_window_size_az - (2 * one_sided_averaging_window_size_az - 1)
     ) / decimation_factor_az + 1
     n_rg = (
-        FH_ESTIMATION_RESOLUTION_FACTOR * averaging_window_size_rg - (2 * one_sided_averaging_window_size_rg - 1)
+        coherence_estimation_resolution_factor * averaging_window_size_rg - (2 * one_sided_averaging_window_size_rg - 1)
     ) / decimation_factor_rg + 1
     size_az = 2 * int(np.ceil((n_az - 1) / 2)) + 1
     size_rg = 2 * int(np.ceil((n_rg - 1) / 2)) + 1
