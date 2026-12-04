@@ -251,7 +251,7 @@ class TOMO_FH:
 
         # BIOPAL CODE HERE:
         (
-            forest_height,
+            forest_height_tomo,
             _,
             rg_vec_subs,
             az_vec_subs,
@@ -271,7 +271,7 @@ class TOMO_FH:
             conf_tomo_fh_est_obj,
         )
         # BioPal works transposed
-        forest_height = forest_height.T
+        forest_height_tomo = forest_height_tomo.T
 
         # This is from BPS:
         terrain_slope_rad = np.deg2rad(
@@ -304,9 +304,10 @@ class TOMO_FH:
                 scs_axis_sr_s[rg_vec_subs],
             )[0]  # function works with lists
 
-        inc_angle_terrain_corrected_rad = incidence_angle_rad - terrain_slope_rad
-
-        forest_height = forest_height * (1 - np.tan(terrain_slope_rad) / np.tan(inc_angle_terrain_corrected_rad))
+        # inc_angle_terrain_corrected_rad = incidence_angle_rad - terrain_slope_rad
+        # forest_height = forest_height * (1 - np.tan(terrain_slope_rad) / np.tan(inc_angle_terrain_corrected_rad))
+        k = 1 - np.tan(terrain_slope_rad) / np.tan(incidence_angle_rad)
+        forest_height = forest_height_tomo * k  # Hf
 
         forest_height_quality = evaluate_estimation_quality_matrix(forest_height.shape)
         ################## BIOPAL CODE HERE (END) ##################
@@ -352,7 +353,7 @@ class TOMO_FH:
             dem_for_lut,
             latitude_deg_for_lut,
             longitude_deg_for_lut,
-            height_above_dem_m,
+            _height_above_dem_m,
         ) = geocoding_update_dem_coordinates(
             self.stack_lut_list[self.primary_image_index]["height"],
             self.stack_lut_list[self.primary_image_index]["latitude"],
@@ -363,7 +364,7 @@ class TOMO_FH:
             self.scs_axes_dict["scs_axis_sr_s"][rg_vec_subs],  # sub
             self.scs_axes_dict["scs_axis_az_mjd"][az_vec_subs],  # sub
             self.stack_products_list[self.primary_image_index].general_sar_orbit[0],  # SV
-            forest_height,
+            forest_height_tomo,
             np.deg2rad(dgg_latitude_axis_deg),
             np.deg2rad(dgg_longitude_axis_deg),
         )
@@ -372,7 +373,7 @@ class TOMO_FH:
         # Pass both foresth height and quality in a list, in order to compute it faster in a single Delaunay call
         # Geocoding height_above_dem_m which is the estimated forest height in P1 position (forest_height is in P0)
         geocoded_list = geocoding(
-            [height_above_dem_m, forest_height_quality],
+            [forest_height, forest_height_quality],
             delaunay,
             dgg_latitude_mesh_rad,
             dgg_longitude_mesh_rad,
