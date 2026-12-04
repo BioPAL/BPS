@@ -194,13 +194,10 @@ class FH:
             ]
         )
 
-        bps_logger.info(
-            f"Terrain slopes correction {'enabled' if self.aux_pp2_2a.fh.correct_terrain_slopes_flag else 'disabled'} in AUX PP2 2A"
-        )
         (
             coherence_for_baseline_combinations,
             vertical_wavenumbers,  # Terrain corrected
-            range_dem_slope_rad,
+            range_dem_slope_rad,  # terrain_slope_rad
             cos_terrain_corrected_incidence_angle,
             resolution_rg,
             axis_az_subsampling_indexes,
@@ -216,10 +213,7 @@ class FH:
                 [lut["denoisingVV"].astype(np.float64) for lut in self.stack_lut_list],
             ],
             [lut["sigmaNought"] for lut in self.stack_lut_list],
-            np.deg2rad(self.stack_lut_list[self.primary_image_index]["rangeTerrainSlope"].astype(np.float32))
-            * int(
-                self.aux_pp2_2a.fh.correct_terrain_slopes_flag
-            ),  # set to zero the slope if not to be used (from AUX-PP)
+            np.deg2rad(self.stack_lut_list[self.primary_image_index]["rangeTerrainSlope"].astype(np.float32)),
             np.deg2rad(self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(np.float32)),
             vertical_wavenumbers,
             self.stack_lut_axes_dict["axis_primary_sr_s"],
@@ -251,7 +245,6 @@ class FH:
             self.aux_pp2_2a.fh.temporal_decorrelation_estimation_range,
             self.aux_pp2_2a.fh.spectral_decorrelation_compensation_flag,
             cos_terrain_corrected_incidence_angle,
-            self.aux_pp2_2a.fh.correct_terrain_slopes_flag,
             self.aux_pp2_2a.fh.temporal_decorrelation_ground_to_volume_ratio,
             self.aux_pp2_2a.fh.three_days_pair_vertical_wavenumber_limits,
             self.aux_pp2_2a.fh.six_days_pair_vertical_wavenumber_limits,
@@ -337,6 +330,10 @@ class FH:
             invert_longitude,
         )
 
+        incidence_angle_rad = np.deg2rad(luts_interpolated_list[0])
+        k = 1 - np.tan(range_dem_slope_rad) / np.tan(incidence_angle_rad)
+        forest_height_tomo = forest_height / k
+
         # Geocoding step 1/2: update DEM coordinates
         (
             delaunay,
@@ -346,7 +343,7 @@ class FH:
             dem_for_lut,
             latitude_deg_for_lut,
             longitude_deg_for_lut,
-            height_above_dem_m,  # is the foresth height updated in P1
+            _height_above_dem_m,  # is the foresth height updated in P1
         ) = geocoding_update_dem_coordinates(
             self.stack_lut_list[self.primary_image_index]["height"],
             self.stack_lut_list[self.primary_image_index]["latitude"],
@@ -357,16 +354,16 @@ class FH:
             self.scs_axes_dict["scs_axis_sr_s"][axis_rg_subsampling_indexes],  # sub
             self.scs_axes_dict["scs_axis_az_mjd"][axis_az_subsampling_indexes],  # sub
             self.stack_products_list[self.primary_image_index].general_sar_orbit[0],  # SV
-            forest_height,
+            forest_height_tomo,
             np.deg2rad(dgg_latitude_axis_deg),
             np.deg2rad(dgg_longitude_axis_deg),
         )
 
         bps_logger.info("Geocoding forest height and quality:")
         # Pass both foresth height and quality in a list, in order to compute it faster in a single Delaunay call
-        # Geocoding height_above_dem_m which is the estimated forest height in P1 position (forest_height is in P0)
+        # Geocoding forest_height which already is the estimated forest height in P1 position
         geocoded_list = geocoding(
-            [height_above_dem_m, forest_height_quality],
+            [forest_height, forest_height_quality],
             delaunay,
             dgg_latitude_mesh_rad,
             dgg_longitude_mesh_rad,
@@ -866,7 +863,6 @@ class FH:
             self.aux_pp2_2a.fh.model_inversion.value,
             self.aux_pp2_2a.fh.spectral_decorrelation_compensation_flag,
             self.aux_pp2_2a.fh.snr_decorrelation_compensation_flag,
-            self.aux_pp2_2a.fh.correct_terrain_slopes_flag,
             normalised_height_estimation_range,
             normalised_wavenumber_estimation_range,
             ground_to_volume_ratio_range,
@@ -1656,7 +1652,6 @@ def forest_height_inversion(
     temporal_decorrelation_estimation_range: MinMaxNumType,
     spectral_decorr_compensation_flag: bool,
     cos_terrain_corrected_incidence_angle: np.ndarray,
-    correct_terrain_slopes_flag: bool,
     temp_decorr_gv_ratio: float,
     three_days_pair_vertical_wavenumber_limits: MinMaxType,
     six_days_pair_vertical_wavenumber_limits: MinMaxType,
@@ -1708,8 +1703,6 @@ def forest_height_inversion(
     cos_terrain_corrected_incidence_angle: np.array
         Cosine of the reference image terrain corrected incidence angle [rad],
         used if spectral_decorr_compensation_flag = True
-    correct_terrain_slopes_flag: bool
-        Flag to enable terrain slopes correction
     temp_decorr_gv_ratio: float
         Ratio of temporal decorrelation between ground and volume (0.0 means no temporal decorrelation for ground,
         while 1.0 means ground and volume are equally impacted by temporal decorrelation)
@@ -1958,11 +1951,8 @@ def forest_height_inversion(
             1 / (0.01 + quality_mat), axis=0
         )
 
-    if correct_terrain_slopes_flag:
-        bps_logger.info("    applying terrain slopes correction, as from AUX PP2 2A configuration")
-        forest_height = forest_height / np.cos(terrain_slope_rad)
-    else:
-        bps_logger.info("    terrain slopes correction disabled, as from AUX PP2 2A configuration")
+    bps_logger.info("    applying terrain slopes correction")
+    forest_height = forest_height / np.cos(terrain_slope_rad)
 
     stop_time = datetime.now()
     elapsed_time = (stop_time - start_time).total_seconds()
