@@ -32,7 +32,8 @@ from itertools import combinations, pairwise
 
 import numba as nb
 import numpy as np
-from scipy.sparse import spmatrix
+import scipy as sp
+from bps.common import bps_logger
 
 # Number of polarimetric channels of the Pauli scattering vector: HH + VV, HH - VV, 2 * XP
 _NUM_POLS = 3
@@ -128,7 +129,7 @@ def get_baseline_matrix_indices(num_imms: int, pairs: list[list[int]]) -> list[i
         the list is index-aligned with pairs (and so with the phase screens phi0)
     """
     combination_to_matrix_idx = {pair: idx for idx, pair in enumerate(combinations(range(num_imms), 2))}
-    return [combination_to_matrix_idx[tuple(pair)] for pair in pairs]
+    return [combination_to_matrix_idx[(pair[0], pair[1])] for pair in pairs]
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -371,7 +372,7 @@ def _filter_rows(
 
 
 def _averaging_filter_arrays(
-    fa_normalized: spmatrix, fr_normalized_transposed: spmatrix
+    fa_normalized: sp.sparse.csr_matrix, fr_normalized_transposed: sp.sparse.csr_matrix
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     CSR arrays (indptr, indices, float64 data) of the azimuth averaging matrix and of the transposed slant range one
@@ -401,8 +402,8 @@ def multilook_pauli_covariance_blocks(
     slc2_xp: np.ndarray,
     slc2_vv: np.ndarray,
     *,
-    fa_normalized: spmatrix,
-    fr_normalized_transposed: spmatrix,
+    fa_normalized: sp.sparse.csr_matrix,
+    fr_normalized_transposed: sp.sparse.csr_matrix,
     num_az_subsampled: int,
     num_rg_subsampled: int,
     az_rows: tuple[int, int] | None = None,
@@ -430,9 +431,9 @@ def multilook_pauli_covariance_blocks(
         SLCs of the first acquisition in the HH, XP, VV polarizations, each of dimensions [N_az x N_rg]
     slc2_hh, slc2_xp, slc2_vv: np.ndarray
         SLCs of the second acquisition in the HH, XP, VV polarizations, each of dimensions [N_az x N_rg]
-    fa_normalized: spmatrix
+    fa_normalized: sp.sparse.csr_matrix
         Azimuth normalized sparse averaging matrix (see build_filtering_sparse_matrices)
-    fr_normalized_transposed: spmatrix
+    fr_normalized_transposed: sp.sparse.csr_matrix
         Slant range normalized sparse averaging matrix (see build_filtering_sparse_matrices)
     num_az_subsampled: int
         Number of azimuth samples of the multilooked output
@@ -680,8 +681,8 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
     kz: np.ndarray,
     *,
     rg_decor: np.ndarray | None = None,
-    fa_normalized: np.ndarray,
-    fr_normalized_transposed: np.ndarray,
+    fa_normalized: sp.sparse.csr_matrix,
+    fr_normalized_transposed: sp.sparse.csr_matrix,
     num_az_subsampled: int,
     num_rg_subsampled: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -717,9 +718,9 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
     rg_decor: np.ndarray | None
         Range spectral decorrelation factor of the pair, on the coherence grid
         of dimensions [N_az_subsampled x N_rg_subsampled]. If None, no compensation is applied.
-    fa_normalized: spmatrix
+    fa_normalized: sp.sparse.csr_matrix
         Azimuth normalized sparse averaging matrix (see build_filtering_sparse_matrices)
-    fr_normalized_transposed: spmatrix
+    fr_normalized_transposed: sp.sparse.csr_matrix
         Slant range normalized sparse averaging matrix (see build_filtering_sparse_matrices)
     num_az_subsampled: int
         Number of azimuth samples of the coherence grid
@@ -799,13 +800,13 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
         with ThreadPoolExecutor(max_workers=num_threads) as executor:
             futures = [executor.submit(estimate_tile, tile) for tile in tiles]
             try:
-                debug_tiles = [future.result() for future in futures]
+                _debug_tiles = [future.result() for future in futures]
             except BaseException:
                 for future in futures:
                     future.cancel()
                 raise
     else:
-        debug_tiles = [estimate_tile(tile) for tile in tiles]
+        _debug_tiles = [estimate_tile(tile) for tile in tiles]
 
     # Debug Plots
     # from bps.l2a_processor.fh.new_algo_debug_plots import (
@@ -815,7 +816,7 @@ def estimate_polinsar_rg_decor_phi0_from_slc_pair(
 
     # # Data of the valid pixels of the whole grid, in the order of the pixels (tiles are in the order of the lines)
     # valid_tiles = [
-    #     debug_data for debug_data in debug_tiles if debug_data is not None
+    #     debug_data for debug_data in _debug_tiles if debug_data is not None
     # ]
     # if valid_tiles:
     #     (
@@ -962,7 +963,18 @@ def _select_best_acquisition_pair(
     # Score of each candidate: |coherence|, -inf if the candidate is not valid
     score = np.abs(coherences)
     score[~np.isfinite(score)] = -np.inf
-    score[~kz_is_valid(kzs, kz_min=kz_min, kz_max=kz_max, use_kz_mask=use_kz_mask)] = -np.inf
+
+    kz_valid = kz_is_valid(kzs, kz_min=kz_min, kz_max=kz_max, use_kz_mask=use_kz_mask)
+    score[~kz_valid] = -np.inf
+
+    finite = np.isfinite(coherences) & np.isfinite(kzs)
+    if use_kz_mask and np.any(finite):
+        discarded = np.sum(finite & ~kz_valid) / np.sum(finite) * 100
+        kz_low, kz_high = np.percentile(np.abs(kzs[finite]), [1, 99])
+        bps_logger.info(
+            f"    {spacing_days} days pairs out of the |kz| limits ({kz_min:g}, {kz_max:g}) rad/m: {discarded:2.3f}%; "
+            f"limits including 98% of the pairs: ({kz_low:.3f}, {kz_high:.3f}) rad/m"
+        )
 
     best_idx = np.argmax(score, axis=-1)  # dimensions [N_az x N_rg]
     best_score = np.take_along_axis(score, best_idx[..., None], axis=-1)[..., 0]
