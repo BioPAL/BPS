@@ -281,7 +281,9 @@ class FH:
             return result
 
         if self.aux_pp2_2a.fh.forest_masking_flag:
-            bps_logger.info("Radar Coordinates Forest Height FnF Masking")
+            bps_logger.info(
+                "Radar Coordinates Forest Height FnF Masking (using SKP Calibration Phase Screen Quality LUT)"
+            )
             forest_mask = parallel_reinterpolate(
                 [self.stack_lut_list[self.primary_image_index]["skpCalibrationPhaseScreenQuality"]],
                 self.stack_lut_axes_dict["axis_primary_az_s"],
@@ -1748,8 +1750,8 @@ def forest_height_inversion(
     (
         lut_kh_mu_temp,
         lut_kh_axis,
-        lut_mu_axis,  # NEW ALGORITHM DEBUG, to be removed: used only by the debug arrays (it was "_")
-        lut_temp_decorr_axis,  # NEW ALGORITHM DEBUG, to be removed: used only by the debug arrays (it was "_")
+        _,
+        _,
         lut_kh_mu,
         lut_kh,
     ) = compute_lut_kh_mu_tempdec(
@@ -1924,8 +1926,6 @@ def forest_height_inversion(
         # new, mask also final estimation
         forest_height[nan_mask] = np.nan
         forest_height_quality[nan_mask] = np.nan
-
-        forest_height_debug = None
 
     elif model_inversion == "single":
         height_mat = np.zeros(vertical_wavenumbers_stacked.shape, dtype=np.float32)
