@@ -20,7 +20,10 @@ from bps.common import bps_logger
 from bps.common.fnf_utils import FnFMask
 from bps.common.io import common
 from bps.common.l2_joborder_tags import L2A_OUTPUT_PRODUCT_FD
-from bps.l2a_processor.core.aux_pp2_2a import AuxProcessingParametersL2A, OperationalModeType
+from bps.l2a_processor.core.aux_pp2_2a import (
+    AuxProcessingParametersL2A,
+    OperationalModeType,
+)
 from bps.l2a_processor.core.joborder_l2a import L2aJobOrder
 from bps.l2a_processor.fd import BPS_L2A_FD_PROCESSOR_NAME
 from bps.l2a_processor.ground_cancellation import ground_cancellation
@@ -37,7 +40,9 @@ from bps.l2a_processor.l2a_common_functionalities import (
     refine_dgg_search_tiles,
 )
 from bps.transcoder.io import common_annotation_l2l3, main_annotation_l2a_fd
-from bps.transcoder.io.main_annotation_l2a_fd import BIOMASSL2aMainADSProcessingParametersFD
+from bps.transcoder.io.main_annotation_l2a_fd import (
+    BIOMASSL2aMainADSProcessingParametersFD,
+)
 from bps.transcoder.sarproduct.biomass_l2aproduct import (
     BIOMASSL2aLutAdsFD,
     BIOMASSL2aProductFD,
@@ -52,7 +57,10 @@ from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
     BIOMASSL2aProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 from perseo_core.timing import PreciseDateTime
@@ -261,6 +269,7 @@ class FD:
             dem_for_lut,
             latitude_deg_for_lut,
             longitude_deg_for_lut,
+            _,  # height_above_dem_m
         ) = geocoding_update_dem_coordinates(
             self.stack_lut_list[self.primary_image_index]["height"],
             self.stack_lut_list[self.primary_image_index]["latitude"],
@@ -582,7 +591,8 @@ class FD:
         if idx_selected_reference is not None:
             assert acquisition_id_reference_image is not None
             selected_reference_image = common_annotation_l2l3.SelectedReferenceImageType(
-                value=idx_selected_reference, acquisition_id=acquisition_id_reference_image
+                value=idx_selected_reference,
+                acquisition_id=acquisition_id_reference_image,
             )
 
         main_ads_product = common_annotation_l2l3.BIOMASSL2aMainADSproduct(
@@ -646,7 +656,11 @@ class FD:
         )
 
         # main_ads_input_information
-        polarisation_list = [common.PolarisationType.HH, common.PolarisationType.VH, common.PolarisationType.VV]
+        polarisation_list = [
+            common.PolarisationType.HH,
+            common.PolarisationType.VH,
+            common.PolarisationType.VV,
+        ]
 
         acquisition_list = []
         overall_product_quality_indices = []

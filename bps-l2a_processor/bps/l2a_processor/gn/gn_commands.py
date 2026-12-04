@@ -50,7 +50,10 @@ from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
     BIOMASSL2aProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 from perseo_core.timing import PreciseDateTime
@@ -255,6 +258,7 @@ class GN:
             dem_for_lut,
             latitude_deg_for_lut,
             longitude_deg_for_lut,
+            _,  # height_above_dem_m
         ) = geocoding_update_dem_coordinates(
             self.stack_lut_list[self.primary_image_index]["height"],
             self.stack_lut_list[self.primary_image_index]["latitude"],
@@ -521,7 +525,8 @@ class GN:
         if idx_selected_reference is not None:
             assert acquisition_id_reference_image is not None
             selected_reference_image = common_annotation_l2l3.SelectedReferenceImageType(
-                value=idx_selected_reference, acquisition_id=acquisition_id_reference_image
+                value=idx_selected_reference,
+                acquisition_id=acquisition_id_reference_image,
             )
 
         main_ads_product = common_annotation_l2l3.BIOMASSL2aMainADSproduct(
@@ -577,7 +582,11 @@ class GN:
         )
 
         # main_ads_input_information
-        polarisation_list = [common.PolarisationType.HH, common.PolarisationType.VH, common.PolarisationType.VV]
+        polarisation_list = [
+            common.PolarisationType.HH,
+            common.PolarisationType.VH,
+            common.PolarisationType.VV,
+        ]
 
         acquisition_list = []
         overall_product_quality_indices = []
