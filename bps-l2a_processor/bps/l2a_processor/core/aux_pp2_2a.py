@@ -255,6 +255,7 @@ class L2aFHConf:
     temporal_decorrelation_ground_to_volume_ratio: float
     residual_decorrelation: float
     product_resolution: float
+    coherence_estimation_resolution_factor: int
     uncertainty_valid_values_limits: MinMaxType
     vertical_wavenumber_valid_values_limits: MinMaxType
     three_days_pair_vertical_wavenumber_limits: MinMaxType

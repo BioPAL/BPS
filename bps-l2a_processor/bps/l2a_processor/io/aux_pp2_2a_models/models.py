@@ -1365,6 +1365,9 @@ class Fhtype:
     product_resolution
         Value to be used as the resolution on ground map and also to perform the covariance averaging in radar
         coordinates. In [m].
+    coherence_estimation_resolution_factor
+        Resolution factor for the coherence estimation: coherence is estimated at
+        productResolution/coherenceEstimationResolutionFactor meters.
     uncertainty_validvalues_limits
         Estimation valid values limits [m], values out of this limits are discarded and set to no data value.
     vertical_wavenumber_validvalues_limits
@@ -1506,6 +1509,13 @@ class Fhtype:
     product_resolution: FloatWithUnit = field(
         metadata={
             "name": "productResolution",
+            "type": "Element",
+            "namespace": "",
+        },
+    )
+    coherence_estimation_resolution_factor: int = field(
+        metadata={
+            "name": "coherenceEstimationResolutionFactor",
             "type": "Element",
             "namespace": "",
         },

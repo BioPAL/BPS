@@ -389,6 +389,11 @@
 					<xsd:documentation>Value to be used as the resolution on ground map and also to perform the covariance averaging in radar coordinates. In [m].</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="coherenceEstimationResolutionFactor" type="xsd:unsignedByte">
+				<xsd:annotation>
+					<xsd:documentation>Resolution factor for the coherence estimation: coherence is estimated at productResolution/coherenceEstimationResolutionFactor meters.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="uncertaintyValidvaluesLimits" type="minMaxTypeWithUnit">
 				<xsd:annotation>
 					<xsd:documentation>Estimation valid values limits [m], values out of this limits are discarded and set to no data value.</xsd:documentation>
