@@ -17,9 +17,10 @@ from bps.common.io import common
 from bps.transcoder.io import translate_common
 from bps.transcoder.io.v445 import common as v445
 from bps.transcoder.io.v450 import common as v450
+from bps.transcoder.io.v460 import common as v460
 
-VERSIONS = (v450, v445)
-LATEST_VERSION = v450
+VERSIONS = (v460, v450, v445)
+LATEST_VERSION = v460
 
 
 class CommonTranslateTestCase(unittest.TestCase):
@@ -495,7 +496,7 @@ class CommonTranslateTestCase(unittest.TestCase):
             translate_common.translate_datum_to_model(
                 common.DatumType("TEST", common.GeodeticReferenceFrameType.WGS84)
             ),
-            v450.DatumType(
+            LATEST_VERSION.DatumType(
                 coordinate_reference_system="TEST",
                 geodetic_reference_frame=LATEST_VERSION.GeodeticReferenceFrameType.WGS84,
             ),
@@ -639,8 +640,8 @@ class CommonTranslateTestCase(unittest.TestCase):
                 )
 
     def test_translate_layer_type(self):
-        enum_tuples = [(model_member, common.LayerType[model_member.name]) for model_member in v450.LayerType]
-        self.assertEqual(len(enum_tuples), len(v450.LayerType))
+        enum_tuples = [(model_member, common.LayerType[model_member.name]) for model_member in LATEST_VERSION.LayerType]
+        self.assertEqual(len(enum_tuples), len(LATEST_VERSION.LayerType))
         self.assertEqual(len(enum_tuples), len(common.LayerType))
 
         for model_member, common_member in enum_tuples:

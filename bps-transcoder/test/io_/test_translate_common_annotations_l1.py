@@ -19,11 +19,17 @@ from bps.transcoder.io.v445 import common as common_v445
 from bps.transcoder.io.v445 import common_annotation_models_l1 as v445
 from bps.transcoder.io.v450 import common as common_v450
 from bps.transcoder.io.v450 import common_annotation_models_l1 as v450
+from bps.transcoder.io.v460 import common as common_v460
+from bps.transcoder.io.v460 import common_annotation_models_l1 as v460
 from perseo_core.timing import PreciseDateTime
 
-VERSIONS = ((v445, common_v445), (v450, common_v450))
-LATEST_VERSION = v450
-LATEST_COMMON_VERSION = common_v450
+VERSIONS = (
+    (v445, common_v445),
+    (v450, common_v450),
+    (v460, common_v460),
+)
+LATEST_VERSION = v460
+LATEST_COMMON_VERSION = common_v460
 
 
 class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
@@ -124,14 +130,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
     # TODO update all following tests to test all versions
 
     def test_translate_processing_parameters(self):
-        az_param_model = v450.SpectrumProcessingParametersType(
-            window_type=v450.WeightingWindowType.HAMMING,
+        az_param_model = LATEST_VERSION.SpectrumProcessingParametersType(
+            window_type=LATEST_VERSION.WeightingWindowType.HAMMING,
             window_coefficient=0.2,
-            total_bandwidth=common_v450.DoubleWithUnit(value=1.2, units=common_v450.UomType.HZ),
-            processing_bandwidth=common_v450.DoubleWithUnit(value=1.1, units=common_v450.UomType.HZ),
-            look_bandwidth=common_v450.DoubleWithUnit(value=0.9, units=common_v450.UomType.HZ),
+            total_bandwidth=LATEST_COMMON_VERSION.DoubleWithUnit(value=1.2, units=LATEST_COMMON_VERSION.UomType.HZ),
+            processing_bandwidth=LATEST_COMMON_VERSION.DoubleWithUnit(
+                value=1.1, units=LATEST_COMMON_VERSION.UomType.HZ
+            ),
+            look_bandwidth=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.9, units=LATEST_COMMON_VERSION.UomType.HZ),
             number_of_looks=3,
-            look_overlap=common_v450.DoubleWithUnit(value=0.5, units=common_v450.UomType.HZ),
+            look_overlap=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.5, units=LATEST_COMMON_VERSION.UomType.HZ),
         )
         az_param_translated = common_annotation_l1.SpectrumProcessingParametersType(
             window_type=common.WeightingWindowType.HAMMING,
@@ -143,59 +151,67 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             look_overlap=0.5,
         )
         rg_param_model = copy.copy(az_param_model)
-        rg_param_model.look_bandwidth = common_v450.DoubleWithUnit(value=0.5, units=common_v450.UomType.HZ)
+        rg_param_model.look_bandwidth = LATEST_COMMON_VERSION.DoubleWithUnit(
+            value=0.5, units=LATEST_COMMON_VERSION.UomType.HZ
+        )
         rg_param_translated = copy.copy(az_param_translated)
         rg_param_translated.look_bandwidth = 0.5
 
-        model = v450.ProcessingParametersType(
+        model = LATEST_VERSION.ProcessingParametersType(
             processor_version="version",
             product_generation_time="2020-01-01T00:00:00.000000",
-            processing_mode=common_v450.ProcessingModeType.NOMINAL,
-            orbit_source=common_v450.OrbitAttitudeSourceType.AUXILIARY,
-            attitude_source=common_v450.OrbitAttitudeSourceType.AUXILIARY,
+            processing_mode=LATEST_COMMON_VERSION.ProcessingModeType.NOMINAL,
+            orbit_source=LATEST_COMMON_VERSION.OrbitAttitudeSourceType.AUXILIARY,
+            attitude_source=LATEST_COMMON_VERSION.OrbitAttitudeSourceType.AUXILIARY,
             raw_data_correction_flag="true",
             rfi_detection_flag="true",
             rfi_correction_flag="true",
-            rfi_mitigation_method=common_v450.RfiMitigationMethodType.FREQUENCY,
-            rfi_mask=common_v450.RfiMaskType.MULTIPLE,
-            rfi_mask_generation_method=common_v450.RfiMaskGenerationMethodType.AND,
-            rfi_fmmitigation_method=common_v450.RfiFmmitigationMethodType.NEAREST_NEIGHBOUR_INTERPOLATION,
-            rfi_fmchirp_source=common_v450.RangeReferenceFunctionType.REPLICA,
+            rfi_mitigation_method=LATEST_COMMON_VERSION.RfiMitigationMethodType.FREQUENCY,
+            rfi_mask=LATEST_COMMON_VERSION.RfiMaskType.MULTIPLE,
+            rfi_mask_generation_method=LATEST_COMMON_VERSION.RfiMaskGenerationMethodType.AND,
+            rfi_fmmitigation_method=LATEST_COMMON_VERSION.RfiFmmitigationMethodType.NEAREST_NEIGHBOUR_INTERPOLATION,
+            rfi_fmchirp_source=LATEST_COMMON_VERSION.RangeReferenceFunctionType.REPLICA,
             internal_calibration_estimation_flag="true",
             internal_calibration_correction_flag="true",
-            range_reference_function_source=common_v450.RangeReferenceFunctionType.REPLICA,
-            range_compression_method=common_v450.RangeCompressionMethodType.INVERSE_FILTER,
+            range_reference_function_source=LATEST_COMMON_VERSION.RangeReferenceFunctionType.REPLICA,
+            range_compression_method=LATEST_COMMON_VERSION.RangeCompressionMethodType.INVERSE_FILTER,
             extended_swath_processing_flag="false",
-            dc_method=common_v450.DcMethodType.COMBINED,
-            dc_value=common_v450.DoubleWithUnit(value=0.2, units=common_v450.UomType.HZ),
+            dc_method=LATEST_COMMON_VERSION.DcMethodType.COMBINED,
+            dc_value=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.2, units=LATEST_COMMON_VERSION.UomType.HZ),
             antenna_pattern_correction1_flag="true",
             antenna_pattern_correction2_flag="true",
             antenna_cross_talk_correction_flag="true",
             range_processing_parameters=rg_param_model,
             azimuth_processing_parameters=az_param_model,
             bistatic_delay_correction_flag="true",
-            bistatic_delay_correction_method=common_v450.BistaticDelayCorrectionMethodType.BULK,
+            bistatic_delay_correction_method=LATEST_COMMON_VERSION.BistaticDelayCorrectionMethodType.BULK,
             range_spreading_loss_compensation_flag="false",
-            processing_gain_list=v450.ProcessingGainListType(
+            processing_gain_list=LATEST_VERSION.ProcessingGainListType(
                 count=1,
                 processing_gain=[
-                    common_v450.FloatWithPolarisation(value=1.0, polarisation=common_v450.PolarisationType.HH)
+                    LATEST_COMMON_VERSION.FloatWithPolarisation(
+                        value=1.0, polarisation=LATEST_COMMON_VERSION.PolarisationType.HH
+                    )
                 ],
             ),
             polarimetric_correction_flag="false",
             ionosphere_height_defocusing_flag="false",
-            ionosphere_height_estimation_method=common_v450.IonosphereHeightEstimationMethodType.FEATURE_TRACKING,
+            ionosphere_height_estimation_method=LATEST_COMMON_VERSION.IonosphereHeightEstimationMethodType.FEATURE_TRACKING,
             faraday_rotation_correction_flag="false",
             ionospheric_phase_screen_correction_flag="false",
             group_delay_correction_flag="false",
-            reference_range=common_v450.DoubleWithUnit(value=800000, units=common_v450.UomType.M),
+            reference_range=LATEST_COMMON_VERSION.DoubleWithUnit(value=800000, units=LATEST_COMMON_VERSION.UomType.M),
             autofocus_flag="true",
-            autofocus_method=common_v450.AutofocusMethodType.MAP_DRIFT,
+            autofocus_method=LATEST_COMMON_VERSION.AutofocusMethodType.MAP_DRIFT,
             detection_flag="true",
             thermal_denoising_flag="false",
-            noise_gain_list=v450.NoiseGainListType(
+            noise_gain_list=LATEST_VERSION.NoiseGainListType(
                 count=1,
-                noise_gain=[common_v450.FloatWithPolarisation(value=2.0, polarisation=common_v450.PolarisationType.HV)],
+                noise_gain=[
+                    LATEST_COMMON_VERSION.FloatWithPolarisation(
+                        value=2.0, polarisation=LATEST_COMMON_VERSION.PolarisationType.HV
+                    )
+                ],
             ),
             ground_projection_flag="false",
         )
@@ -251,16 +267,18 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         assert translate_common_annotation_l1.translate_processing_parameters_to_model(translated) == model
 
     def test_translate_dc_estimate_type(self):
-        model = v450.DcEstimateType(
+        model = LATEST_VERSION.DcEstimateType(
             azimuth_time="2020-01-01T00:00:00.000000",
-            t0=common_v450.DoubleWithUnit(value=0.5, units=common_v450.UomType.S),
-            geometry_dcpolynomial=common_v450.FloatArray(value="8.0", count=1),
-            combined_dcpolynomial=common_v450.FloatArray(value="", count=0),
-            combined_dcvalues=common_v450.DoubleArrayWithUnits(value="1.0 5.0", count=2, units=common_v450.UomType.HZ),
-            combined_dcslant_range_times=common_v450.DoubleArrayWithUnits(
-                value="0.1 0.5", count=2, units=common_v450.UomType.S
+            t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.5, units=LATEST_COMMON_VERSION.UomType.S),
+            geometry_dcpolynomial=LATEST_COMMON_VERSION.FloatArray(value="8.0", count=1),
+            combined_dcpolynomial=LATEST_COMMON_VERSION.FloatArray(value="", count=0),
+            combined_dcvalues=LATEST_COMMON_VERSION.DoubleArrayWithUnits(
+                value="1.0 5.0", count=2, units=LATEST_COMMON_VERSION.UomType.HZ
             ),
-            combined_dcrmserror=common_v450.DoubleWithUnit(value=10, units=common_v450.UomType.HZ),
+            combined_dcslant_range_times=LATEST_COMMON_VERSION.DoubleArrayWithUnits(
+                value="0.1 0.5", count=2, units=LATEST_COMMON_VERSION.UomType.S
+            ),
+            combined_dcrmserror=LATEST_COMMON_VERSION.DoubleWithUnit(value=10, units=LATEST_COMMON_VERSION.UomType.HZ),
             combined_dcrmserror_above_threshold="false",
         )
 
@@ -279,16 +297,18 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         assert translate_common_annotation_l1.translate_dc_estimate_type_to_model(translated) == model
 
     def test_translate_dc_estimate_list_type(self):
-        model_1 = v450.DcEstimateType(
+        model_1 = LATEST_VERSION.DcEstimateType(
             azimuth_time="2020-01-01T00:00:00.000000",
-            t0=common_v450.DoubleWithUnit(value=0.5, units=common_v450.UomType.S),
-            geometry_dcpolynomial=common_v450.FloatArray(value="8.0", count=1),
-            combined_dcpolynomial=common_v450.FloatArray(value="", count=0),
-            combined_dcvalues=common_v450.DoubleArrayWithUnits(value="1.0 5.0", count=2, units=common_v450.UomType.HZ),
-            combined_dcslant_range_times=common_v450.DoubleArrayWithUnits(
-                value="0.1 0.5", count=2, units=common_v450.UomType.S
+            t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.5, units=LATEST_COMMON_VERSION.UomType.S),
+            geometry_dcpolynomial=LATEST_COMMON_VERSION.FloatArray(value="8.0", count=1),
+            combined_dcpolynomial=LATEST_COMMON_VERSION.FloatArray(value="", count=0),
+            combined_dcvalues=LATEST_COMMON_VERSION.DoubleArrayWithUnits(
+                value="1.0 5.0", count=2, units=LATEST_COMMON_VERSION.UomType.HZ
             ),
-            combined_dcrmserror=common_v450.DoubleWithUnit(value=10, units=common_v450.UomType.HZ),
+            combined_dcslant_range_times=LATEST_COMMON_VERSION.DoubleArrayWithUnits(
+                value="0.1 0.5", count=2, units=LATEST_COMMON_VERSION.UomType.S
+            ),
+            combined_dcrmserror=LATEST_COMMON_VERSION.DoubleWithUnit(value=10, units=LATEST_COMMON_VERSION.UomType.HZ),
             combined_dcrmserror_above_threshold="false",
         )
 
@@ -308,7 +328,7 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         translated_2 = copy.copy(translated_1)
         translated_2.combined_dcrmserror_above_threshold = True
 
-        model = v450.DcEstimateListType(dc_estimate=[model_1, model_2], count=2)
+        model = LATEST_VERSION.DcEstimateListType(dc_estimate=[model_1, model_2], count=2)
         translated = [translated_1, translated_2]
 
         self.assertEqual(translate_common_annotation_l1.translate_dc_estimate_list_type(model), translated)
@@ -316,21 +336,21 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
 
         assert (
             translate_common_annotation_l1.translate_dc_estimate_list_type(
-                v450.DcEstimateListType(dc_estimate=[], count=0)
+                LATEST_VERSION.DcEstimateListType(dc_estimate=[], count=0)
             )
             == []
         )
-        assert translate_common_annotation_l1.translate_dc_estimate_list_type_to_model([]) == v450.DcEstimateListType(
-            dc_estimate=[], count=0
-        )
+        assert translate_common_annotation_l1.translate_dc_estimate_list_type_to_model(
+            []
+        ) == LATEST_VERSION.DcEstimateListType(dc_estimate=[], count=0)
 
     def test_translate_rfi_isolated_fmreport_type(self):
         """Translate rfi isolated fm report"""
-        model = v450.RfiIsolatedFmreportType(
+        model = LATEST_VERSION.RfiIsolatedFmreportType(
             percentage_affected_lines=0.2,
             max_percentage_affected_bw=0.8,
             avg_percentage_affected_bw=0.0,
-            polarisation=common_v450.PolarisationType.HH,
+            polarisation=LATEST_COMMON_VERSION.PolarisationType.HH,
         )
         translated = common_annotation_l1.RfiIsolatedFmreportType(
             percentage_affected_lines=0.2,
@@ -343,11 +363,11 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
 
     def test_translate_rfi_isolated_fmreport_type_list(self):
         """Translate rfi isolated fm report"""
-        model_1 = v450.RfiIsolatedFmreportType(
+        model_1 = LATEST_VERSION.RfiIsolatedFmreportType(
             percentage_affected_lines=0.2,
             max_percentage_affected_bw=0.8,
             avg_percentage_affected_bw=0.0,
-            polarisation=common_v450.PolarisationType.HH,
+            polarisation=LATEST_COMMON_VERSION.PolarisationType.HH,
         )
         translated_1 = common_annotation_l1.RfiIsolatedFmreportType(
             percentage_affected_lines=0.2,
@@ -355,11 +375,11 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             avg_percentage_affected_bw=0.0,
             polarisation=common.PolarisationType.HH,
         )
-        model_2 = v450.RfiIsolatedFmreportType(
+        model_2 = LATEST_VERSION.RfiIsolatedFmreportType(
             percentage_affected_lines=0.1,
             max_percentage_affected_bw=0.1,
             avg_percentage_affected_bw=0.0,
-            polarisation=common_v450.PolarisationType.HV,
+            polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
         )
         translated_2 = common_annotation_l1.RfiIsolatedFmreportType(
             percentage_affected_lines=0.1,
@@ -367,7 +387,7 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             avg_percentage_affected_bw=0.0,
             polarisation=common.PolarisationType.HV,
         )
-        model = v450.RfiIsolatedFmreportListType(rfi_isolated_fmreport=[model_1, model_2], count=2)
+        model = LATEST_VERSION.RfiIsolatedFmreportListType(rfi_isolated_fmreport=[model_1, model_2], count=2)
         translated = [translated_1, translated_2]
 
         assert translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type(model) == translated
@@ -375,13 +395,13 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
 
         assert (
             translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type(
-                v450.RfiIsolatedFmreportListType(rfi_isolated_fmreport=[], count=0)
+                LATEST_VERSION.RfiIsolatedFmreportListType(rfi_isolated_fmreport=[], count=0)
             )
             == []
         )
         assert translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type_to_model(
             []
-        ) == v450.RfiIsolatedFmreportListType(rfi_isolated_fmreport=[], count=0)
+        ) == LATEST_VERSION.RfiIsolatedFmreportListType(rfi_isolated_fmreport=[], count=0)
 
     def test_translate_coordinate_conversions(self):
         translated = common_annotation_l1.CoordinateConversionType(
@@ -392,13 +412,13 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             ground_to_slant_coefficients=[],
             gr0=400.4,
         )
-        model = v450.CoordinateConversionType(
+        model = LATEST_VERSION.CoordinateConversionType(
             azimuth_time="2020-01-01T00:00:00.000000",
-            t0=common_v450.DoubleWithUnit(value=0.3, units=common_v450.UomType.S),
-            sr0=common_v450.DoubleWithUnit(value=200.3, units=common_v450.UomType.M),
-            slant_to_ground_coefficients=common_v450.DoubleArray(value="1.2 3.5", count=2),
-            ground_to_slant_coefficients=common_v450.DoubleArray(value="", count=0),
-            gr0=common_v450.DoubleWithUnit(value=400.4, units=common_v450.UomType.M),
+            t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.3, units=LATEST_COMMON_VERSION.UomType.S),
+            sr0=LATEST_COMMON_VERSION.DoubleWithUnit(value=200.3, units=LATEST_COMMON_VERSION.UomType.M),
+            slant_to_ground_coefficients=LATEST_COMMON_VERSION.DoubleArray(value="1.2 3.5", count=2),
+            ground_to_slant_coefficients=LATEST_COMMON_VERSION.DoubleArray(value="", count=0),
+            gr0=LATEST_COMMON_VERSION.DoubleWithUnit(value=400.4, units=LATEST_COMMON_VERSION.UomType.M),
         )
         self.assertEqual(translate_common_annotation_l1.translate_coordinate_conversion_type(model), translated)
         self.assertEqual(
@@ -407,10 +427,10 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
 
     def test_translate_polarisation_list(self):
         translated = [common.PolarisationType.HH, common.PolarisationType.HV]
-        model = v450.PolarisationListType(
+        model = LATEST_VERSION.PolarisationListType(
             polarisation=[
-                common_v450.PolarisationType.HH,
-                common_v450.PolarisationType.HV,
+                LATEST_COMMON_VERSION.PolarisationType.HH,
+                LATEST_COMMON_VERSION.PolarisationType.HV,
             ],
             count=2,
         )
@@ -419,7 +439,7 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         self.assertEqual(translate_common_annotation_l1.translate_polarisation_list_to_model(translated), model)
 
         translated = []
-        model = v450.PolarisationListType(
+        model = LATEST_VERSION.PolarisationListType(
             polarisation=[],
             count=0,
         )
@@ -449,26 +469,28 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             frame=5,
             product_composition=common.ProductCompositionType.INCOMPLETE,
         )
-        model = v450.AcquisitionInformationType(
-            mission=common_v450.MissionType.BIOMASS,
-            swath=common_v450.SwathType.S1,
-            product_type=common_v450.ProductType.DGM,
-            polarisation_list=v450.PolarisationListType(polarisation=[common_v450.PolarisationType.HH], count=1),
+        model = LATEST_VERSION.AcquisitionInformationType(
+            mission=LATEST_COMMON_VERSION.MissionType.BIOMASS,
+            swath=LATEST_COMMON_VERSION.SwathType.S1,
+            product_type=LATEST_COMMON_VERSION.ProductType.DGM,
+            polarisation_list=LATEST_VERSION.PolarisationListType(
+                polarisation=[LATEST_COMMON_VERSION.PolarisationType.HH], count=1
+            ),
             start_time="2021-01-01T00:00:00.000000",
             stop_time="2022-01-01T00:00:00.000000",
-            mission_phase_id=common_v450.MissionPhaseIdtype.COM,
+            mission_phase_id=LATEST_COMMON_VERSION.MissionPhaseIdtype.COM,
             drift_phase_flag="true",
-            sensor_mode=common_v450.SensorModeType.MEASUREMENT,
+            sensor_mode=LATEST_COMMON_VERSION.SensorModeType.MEASUREMENT,
             global_coverage_id=2,
             major_cycle_id=3,
             repeat_cycle_id=4,
             absolute_orbit_number=99,
             relative_orbit_number=102,
-            orbit_pass=common_v450.OrbitPassType.DESCENDING,
-            platform_heading=common_v450.DoubleWithUnit(value=0.2, units=common_v450.UomType.DEG),
+            orbit_pass=LATEST_COMMON_VERSION.OrbitPassType.DESCENDING,
+            platform_heading=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.2, units=LATEST_COMMON_VERSION.UomType.DEG),
             data_take_id=888,
             frame=5,
-            product_composition=common_v450.ProductCompositionType.INCOMPLETE,
+            product_composition=LATEST_COMMON_VERSION.ProductCompositionType.INCOMPLETE,
         )
         self.assertEqual(translate_common_annotation_l1.translate_acquisition_information(model), translated)
         self.assertEqual(translate_common_annotation_l1.translate_acquisition_information_to_model(translated), model)
@@ -514,49 +536,55 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             pixel_quantity=common.PixelQuantityType.SIGMA_NOUGHT,
             no_data_value=-89,
         )
-        model = v450.SarImageType(
-            first_sample_slant_range_time=common_v450.DoubleWithUnit(value=0.5, units=common_v450.UomType.S),
-            last_sample_slant_range_time=common_v450.DoubleWithUnit(value=0.6, units=common_v450.UomType.S),
+        model = LATEST_VERSION.SarImageType(
+            first_sample_slant_range_time=LATEST_COMMON_VERSION.DoubleWithUnit(
+                value=0.5, units=LATEST_COMMON_VERSION.UomType.S
+            ),
+            last_sample_slant_range_time=LATEST_COMMON_VERSION.DoubleWithUnit(
+                value=0.6, units=LATEST_COMMON_VERSION.UomType.S
+            ),
             first_line_azimuth_time="2020-01-01T00:00:00.000000",
             last_line_azimuth_time="2021-01-01T00:00:00.000000",
-            range_time_interval=common_v450.DoubleWithUnit(value=1.0, units=common_v450.UomType.S),
-            azimuth_time_interval=common_v450.DoubleWithUnit(value=2.5, units=common_v450.UomType.S),
-            range_pixel_spacing=common_v450.FloatWithUnit(value=8.1, units=common_v450.UomType.M),
-            azimuth_pixel_spacing=common_v450.FloatWithUnit(value=9.2, units=common_v450.UomType.M),
+            range_time_interval=LATEST_COMMON_VERSION.DoubleWithUnit(value=1.0, units=LATEST_COMMON_VERSION.UomType.S),
+            azimuth_time_interval=LATEST_COMMON_VERSION.DoubleWithUnit(
+                value=2.5, units=LATEST_COMMON_VERSION.UomType.S
+            ),
+            range_pixel_spacing=LATEST_COMMON_VERSION.FloatWithUnit(value=8.1, units=LATEST_COMMON_VERSION.UomType.M),
+            azimuth_pixel_spacing=LATEST_COMMON_VERSION.FloatWithUnit(value=9.2, units=LATEST_COMMON_VERSION.UomType.M),
             number_of_samples=158,
             number_of_lines=898,
-            projection=common_v450.ProjectionType.GROUND_RANGE,
-            range_coordinate_conversion=v450.CoordinateConversionListType(
+            projection=LATEST_COMMON_VERSION.ProjectionType.GROUND_RANGE,
+            range_coordinate_conversion=LATEST_VERSION.CoordinateConversionListType(
                 coordinate_conversion=[
-                    v450.CoordinateConversionType(
+                    LATEST_VERSION.CoordinateConversionType(
                         azimuth_time="2020-01-01T00:00:00.000000",
-                        t0=common_v450.DoubleWithUnit(value=0.3, units=common_v450.UomType.S),
-                        sr0=common_v450.DoubleWithUnit(value=200.3, units=common_v450.UomType.M),
-                        slant_to_ground_coefficients=common_v450.DoubleArray(value="1.2 3.5", count=2),
-                        ground_to_slant_coefficients=common_v450.DoubleArray(value="", count=0),
-                        gr0=common_v450.DoubleWithUnit(value=400.4, units=common_v450.UomType.M),
+                        t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.3, units=LATEST_COMMON_VERSION.UomType.S),
+                        sr0=LATEST_COMMON_VERSION.DoubleWithUnit(value=200.3, units=LATEST_COMMON_VERSION.UomType.M),
+                        slant_to_ground_coefficients=LATEST_COMMON_VERSION.DoubleArray(value="1.2 3.5", count=2),
+                        ground_to_slant_coefficients=LATEST_COMMON_VERSION.DoubleArray(value="", count=0),
+                        gr0=LATEST_COMMON_VERSION.DoubleWithUnit(value=400.4, units=LATEST_COMMON_VERSION.UomType.M),
                     ),
-                    v450.CoordinateConversionType(
+                    LATEST_VERSION.CoordinateConversionType(
                         azimuth_time="2021-01-01T00:00:00.000000",
-                        t0=common_v450.DoubleWithUnit(value=2.3, units=common_v450.UomType.S),
-                        sr0=common_v450.DoubleWithUnit(value=800.3, units=common_v450.UomType.M),
-                        slant_to_ground_coefficients=common_v450.DoubleArray(value="", count=0),
-                        ground_to_slant_coefficients=common_v450.DoubleArray(value="1.2 3.5", count=2),
-                        gr0=common_v450.DoubleWithUnit(value=21.4, units=common_v450.UomType.M),
+                        t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=2.3, units=LATEST_COMMON_VERSION.UomType.S),
+                        sr0=LATEST_COMMON_VERSION.DoubleWithUnit(value=800.3, units=LATEST_COMMON_VERSION.UomType.M),
+                        slant_to_ground_coefficients=LATEST_COMMON_VERSION.DoubleArray(value="", count=0),
+                        ground_to_slant_coefficients=LATEST_COMMON_VERSION.DoubleArray(value="1.2 3.5", count=2),
+                        gr0=LATEST_COMMON_VERSION.DoubleWithUnit(value=21.4, units=LATEST_COMMON_VERSION.UomType.M),
                     ),
                 ],
                 count=2,
             ),
-            datum=common_v450.DatumType(
+            datum=LATEST_COMMON_VERSION.DatumType(
                 coordinate_reference_system="EXAMPLE",
-                geodetic_reference_frame=common_v450.GeodeticReferenceFrameType.WGS84,
+                geodetic_reference_frame=LATEST_COMMON_VERSION.GeodeticReferenceFrameType.WGS84,
             ),
-            footprint=common_v450.FloatArrayWithUnits(
-                value="40.5 23.1 56.7 32.2", count=4, units=common_v450.UomType.DEG
+            footprint=LATEST_COMMON_VERSION.FloatArrayWithUnits(
+                value="40.5 23.1 56.7 32.2", count=4, units=LATEST_COMMON_VERSION.UomType.DEG
             ),
-            pixel_representation=common_v450.PixelRepresentationType.ABS_PHASE,
-            pixel_type=common_v450.PixelTypeType.VALUE_32_BIT_FLOAT,
-            pixel_quantity=common_v450.PixelQuantityType.SIGMA_NOUGHT,
+            pixel_representation=LATEST_COMMON_VERSION.PixelRepresentationType.ABS_PHASE,
+            pixel_type=LATEST_COMMON_VERSION.PixelTypeType.VALUE_32_BIT_FLOAT,
+            pixel_quantity=LATEST_COMMON_VERSION.PixelQuantityType.SIGMA_NOUGHT,
             no_data_value=-89,
         )
 
@@ -564,12 +592,18 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         self.assertEqual(translate_common_annotation_l1.translate_sar_image_to_model(translated), model)
 
     def test_translate_tx_pulse(self):
-        model = v450.TxPulseType(
+        model = LATEST_VERSION.TxPulseType(
             azimuth_time="2021-01-01T00:00:00.000000",
-            tx_pulse_length=common_v450.DoubleWithUnit(value=1.2, units=common_v450.UomType.S),
-            tx_pulse_start_frequency=common_v450.DoubleWithUnit(value=2.3, units=common_v450.UomType.HZ),
-            tx_pulse_start_phase=common_v450.DoubleWithUnit(value=4.5, units=common_v450.UomType.RAD),
-            tx_pulse_ramp_rate=common_v450.DoubleWithUnit(value=5.6, units=common_v450.UomType.HZ_S),
+            tx_pulse_length=LATEST_COMMON_VERSION.DoubleWithUnit(value=1.2, units=LATEST_COMMON_VERSION.UomType.S),
+            tx_pulse_start_frequency=LATEST_COMMON_VERSION.DoubleWithUnit(
+                value=2.3, units=LATEST_COMMON_VERSION.UomType.HZ
+            ),
+            tx_pulse_start_phase=LATEST_COMMON_VERSION.DoubleWithUnit(
+                value=4.5, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
+            tx_pulse_ramp_rate=LATEST_COMMON_VERSION.DoubleWithUnit(
+                value=5.6, units=LATEST_COMMON_VERSION.UomType.HZ_S
+            ),
         )
         translated = common_annotation_l1.TxPulseType(
             azimuth_time=PreciseDateTime.from_numeric_datetime(2021),
@@ -589,11 +623,11 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             mean_bit_rate=10.4,
         )
 
-        model = v450.DataFormatType(
-            echo_format=common_v450.DataFormatModeType.BAQ_4_BIT,
-            calibration_format=common_v450.DataFormatModeType.BAQ_5_BIT,
-            noise_format=common_v450.DataFormatModeType.BAQ_6_BIT,
-            mean_bit_rate=common_v450.DoubleWithUnit(value=10.4, units=common_v450.UomType.MBPS),
+        model = LATEST_VERSION.DataFormatType(
+            echo_format=LATEST_COMMON_VERSION.DataFormatModeType.BAQ_4_BIT,
+            calibration_format=LATEST_COMMON_VERSION.DataFormatModeType.BAQ_5_BIT,
+            noise_format=LATEST_COMMON_VERSION.DataFormatModeType.BAQ_6_BIT,
+            mean_bit_rate=LATEST_COMMON_VERSION.DoubleWithUnit(value=10.4, units=LATEST_COMMON_VERSION.UomType.MBPS),
         )
         self.assertEqual(translate_common_annotation_l1.translate_data_format_type(model), translated)
         self.assertEqual(translate_common_annotation_l1.translate_data_format_type_to_model(translated), model)
@@ -634,91 +668,115 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             ),
         )
 
-        model = v450.InstrumentParametersType(
-            first_line_sensing_time_list=v450.FirstLineSensingTimeListType(
+        model = LATEST_VERSION.InstrumentParametersType(
+            first_line_sensing_time_list=LATEST_VERSION.FirstLineSensingTimeListType(
                 first_line_sensing_time=[
-                    common_v450.TimeTypeWithPolarisation(
+                    LATEST_COMMON_VERSION.TimeTypeWithPolarisation(
                         value="2021-01-01T00:00:00.000000",
-                        polarisation=common_v450.PolarisationType.HV,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
                     ),
-                    common_v450.TimeTypeWithPolarisation(
+                    LATEST_COMMON_VERSION.TimeTypeWithPolarisation(
                         value="2024-01-01T00:00:00.000000",
-                        polarisation=common_v450.PolarisationType.VV,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.VV,
                     ),
                 ],
                 count=2,
             ),
-            last_line_sensing_time_list=v450.LastLineSensingTimeListType(
+            last_line_sensing_time_list=LATEST_VERSION.LastLineSensingTimeListType(
                 last_line_sensing_time=[
-                    common_v450.TimeTypeWithPolarisation(
+                    LATEST_COMMON_VERSION.TimeTypeWithPolarisation(
                         value="2022-01-01T00:00:00.000000",
-                        polarisation=common_v450.PolarisationType.VH,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.VH,
                     ),
                 ],
                 count=1,
             ),
             number_of_input_samples=52,
             number_of_input_lines=89,
-            swp_list=v450.SwpListType(
+            swp_list=LATEST_VERSION.SwpListType(
                 swp=[
-                    common_v450.StateType(
+                    LATEST_COMMON_VERSION.StateType(
                         azimuth_time="2021-01-01T00:00:00.000000",
-                        value=common_v450.FloatWithUnit(value=4.5, units=common_v450.UomType.S),
+                        value=LATEST_COMMON_VERSION.FloatWithUnit(value=4.5, units=LATEST_COMMON_VERSION.UomType.S),
                     ),
-                    common_v450.StateType(
+                    LATEST_COMMON_VERSION.StateType(
                         azimuth_time="2022-01-01T00:00:00.000000",
-                        value=common_v450.FloatWithUnit(value=5.4, units=common_v450.UomType.S),
+                        value=LATEST_COMMON_VERSION.FloatWithUnit(value=5.4, units=LATEST_COMMON_VERSION.UomType.S),
                     ),
                 ],
                 count=2,
             ),
-            swl_list=v450.SwlListType(
+            swl_list=LATEST_VERSION.SwlListType(
                 swl=[
-                    common_v450.StateType(
+                    LATEST_COMMON_VERSION.StateType(
                         azimuth_time="2020-01-01T00:00:00.000000",
-                        value=common_v450.FloatWithUnit(value=6.5, units=common_v450.UomType.S),
+                        value=LATEST_COMMON_VERSION.FloatWithUnit(value=6.5, units=LATEST_COMMON_VERSION.UomType.S),
                     ),
                 ],
                 count=1,
             ),
-            prf_list=v450.PrfListType(prf=[], count=0),
+            prf_list=LATEST_VERSION.PrfListType(prf=[], count=0),
             rank=8,
-            tx_pulse_list=v450.TxPulseListType(
+            tx_pulse_list=LATEST_VERSION.TxPulseListType(
                 tx_pulse=[
-                    v450.TxPulseType(
+                    LATEST_VERSION.TxPulseType(
                         azimuth_time="2020-01-01T00:00:00.000000",
-                        tx_pulse_length=common_v450.DoubleWithUnit(value=2.3, units=common_v450.UomType.S),
-                        tx_pulse_start_frequency=common_v450.DoubleWithUnit(value=3.5, units=common_v450.UomType.HZ),
-                        tx_pulse_start_phase=common_v450.DoubleWithUnit(value=5.4, units=common_v450.UomType.RAD),
-                        tx_pulse_ramp_rate=common_v450.DoubleWithUnit(value=9.2, units=common_v450.UomType.HZ_S),
+                        tx_pulse_length=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=2.3, units=LATEST_COMMON_VERSION.UomType.S
+                        ),
+                        tx_pulse_start_frequency=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=3.5, units=LATEST_COMMON_VERSION.UomType.HZ
+                        ),
+                        tx_pulse_start_phase=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=5.4, units=LATEST_COMMON_VERSION.UomType.RAD
+                        ),
+                        tx_pulse_ramp_rate=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=9.2, units=LATEST_COMMON_VERSION.UomType.HZ_S
+                        ),
                     ),
-                    v450.TxPulseType(
+                    LATEST_VERSION.TxPulseType(
                         azimuth_time="2021-01-01T00:00:00.000000",
-                        tx_pulse_length=common_v450.DoubleWithUnit(value=2.4, units=common_v450.UomType.S),
-                        tx_pulse_start_frequency=common_v450.DoubleWithUnit(value=3.6, units=common_v450.UomType.HZ),
-                        tx_pulse_start_phase=common_v450.DoubleWithUnit(value=5.5, units=common_v450.UomType.RAD),
-                        tx_pulse_ramp_rate=common_v450.DoubleWithUnit(value=9.3, units=common_v450.UomType.HZ_S),
+                        tx_pulse_length=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=2.4, units=LATEST_COMMON_VERSION.UomType.S
+                        ),
+                        tx_pulse_start_frequency=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=3.6, units=LATEST_COMMON_VERSION.UomType.HZ
+                        ),
+                        tx_pulse_start_phase=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=5.5, units=LATEST_COMMON_VERSION.UomType.RAD
+                        ),
+                        tx_pulse_ramp_rate=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=9.3, units=LATEST_COMMON_VERSION.UomType.HZ_S
+                        ),
                     ),
                 ],
                 count=2,
             ),
             instrument_configuration_id=9,
-            radar_carrier_frequency=common_v450.DoubleWithUnit(value=500.5, units=common_v450.UomType.HZ),
-            rx_gain_list=v450.RxGainListType(
+            radar_carrier_frequency=LATEST_COMMON_VERSION.DoubleWithUnit(
+                value=500.5, units=LATEST_COMMON_VERSION.UomType.HZ
+            ),
+            rx_gain_list=LATEST_VERSION.RxGainListType(
                 rx_gain=[
-                    common_v450.FloatWithPolarisation(value=1.0, polarisation=common_v450.PolarisationType.H),
-                    common_v450.FloatWithPolarisation(value=2.0, polarisation=common_v450.PolarisationType.V),
+                    LATEST_COMMON_VERSION.FloatWithPolarisation(
+                        value=1.0, polarisation=LATEST_COMMON_VERSION.PolarisationType.H
+                    ),
+                    LATEST_COMMON_VERSION.FloatWithPolarisation(
+                        value=2.0, polarisation=LATEST_COMMON_VERSION.PolarisationType.V
+                    ),
                 ],
                 count=2,
             ),
             preamble_flag="true",
             postamble_flag="false",
             interleaved_calibration_flag="false",
-            data_format=v450.DataFormatType(
-                echo_format=common_v450.DataFormatModeType.BAQ_4_BIT,
-                calibration_format=common_v450.DataFormatModeType.BAQ_5_BIT,
-                noise_format=common_v450.DataFormatModeType.BAQ_6_BIT,
-                mean_bit_rate=common_v450.DoubleWithUnit(value=10.4, units=common_v450.UomType.MBPS),
+            data_format=LATEST_VERSION.DataFormatType(
+                echo_format=LATEST_COMMON_VERSION.DataFormatModeType.BAQ_4_BIT,
+                calibration_format=LATEST_COMMON_VERSION.DataFormatModeType.BAQ_5_BIT,
+                noise_format=LATEST_COMMON_VERSION.DataFormatModeType.BAQ_6_BIT,
+                mean_bit_rate=LATEST_COMMON_VERSION.DoubleWithUnit(
+                    value=10.4, units=LATEST_COMMON_VERSION.UomType.MBPS
+                ),
             ),
         )
 
@@ -737,15 +795,19 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             faraday_rotation_correction_applied=False,
             autofocus_shifts_applied=True,
         )
-        model = v450.IonosphereCorrectionType(
-            ionosphere_height_used=common_v450.FloatWithUnit(value=350_000.0, units=common_v450.UomType.M),
-            ionosphere_height_estimated=common_v450.FloatWithUnit(value=1.0, units=common_v450.UomType.M),
-            ionosphere_height_estimation_method_selected=common_v450.IonosphereHeightEstimationMethodType.AUTOMATIC,
-            ionosphere_height_estimation_latitude_value=common_v450.FloatWithUnit(
-                value=34.0, units=common_v450.UomType.DEG
+        model = LATEST_VERSION.IonosphereCorrectionType(
+            ionosphere_height_used=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=350_000.0, units=LATEST_COMMON_VERSION.UomType.M
+            ),
+            ionosphere_height_estimated=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=1.0, units=LATEST_COMMON_VERSION.UomType.M
+            ),
+            ionosphere_height_estimation_method_selected=LATEST_COMMON_VERSION.IonosphereHeightEstimationMethodType.AUTOMATIC,
+            ionosphere_height_estimation_latitude_value=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=34.0, units=LATEST_COMMON_VERSION.UomType.DEG
             ),
             ionosphere_height_estimation_flag="false",
-            ionosphere_height_estimation_method_used=common_v450.IonosphereHeightEstimationMethodType.FEATURE_TRACKING,
+            ionosphere_height_estimation_method_used=LATEST_COMMON_VERSION.IonosphereHeightEstimationMethodType.FEATURE_TRACKING,
             gaussian_filter_computation_flag="true",
             faraday_rotation_correction_applied="false",
             autofocus_shifts_applied="true",
@@ -767,17 +829,17 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 polynomial=[2.3, 2.5],
             ),
         ]
-        model = v450.FmRateEstimatesListType(
+        model = LATEST_VERSION.FmRateEstimatesListType(
             fm_rate_estimate=[
-                common_v450.SlantRangePolynomialType(
+                LATEST_COMMON_VERSION.SlantRangePolynomialType(
                     azimuth_time="2021-01-01T00:00:00.000000",
-                    t0=common_v450.DoubleWithUnit(value=4.5, units=common_v450.UomType.S),
-                    polynomial=common_v450.DoubleArray(value="1.3 4.5", count=2),
+                    t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=4.5, units=LATEST_COMMON_VERSION.UomType.S),
+                    polynomial=LATEST_COMMON_VERSION.DoubleArray(value="1.3 4.5", count=2),
                 ),
-                common_v450.SlantRangePolynomialType(
+                LATEST_COMMON_VERSION.SlantRangePolynomialType(
                     azimuth_time="2022-01-01T00:00:00.000000",
-                    t0=common_v450.DoubleWithUnit(value=9, units=common_v450.UomType.S),
-                    polynomial=common_v450.DoubleArray(value="2.3 2.5", count=2),
+                    t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=9, units=LATEST_COMMON_VERSION.UomType.S),
+                    polynomial=LATEST_COMMON_VERSION.DoubleArray(value="2.3 2.5", count=2),
                 ),
             ],
             count=2,
@@ -808,32 +870,34 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             ],
         )
 
-        model = v450.DopplerParametersType(
-            dc_estimate_list=v450.DcEstimateListType(
+        model = LATEST_VERSION.DopplerParametersType(
+            dc_estimate_list=LATEST_VERSION.DcEstimateListType(
                 dc_estimate=[
-                    v450.DcEstimateType(
+                    LATEST_VERSION.DcEstimateType(
                         azimuth_time="2020-01-01T00:00:00.000000",
-                        t0=common_v450.DoubleWithUnit(value=0.5, units=common_v450.UomType.S),
-                        geometry_dcpolynomial=common_v450.FloatArray(value="8.0", count=1),
-                        combined_dcpolynomial=common_v450.FloatArray(value="", count=0),
-                        combined_dcvalues=common_v450.DoubleArrayWithUnits(
-                            value="1.0 5.0", count=2, units=common_v450.UomType.HZ
+                        t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=0.5, units=LATEST_COMMON_VERSION.UomType.S),
+                        geometry_dcpolynomial=LATEST_COMMON_VERSION.FloatArray(value="8.0", count=1),
+                        combined_dcpolynomial=LATEST_COMMON_VERSION.FloatArray(value="", count=0),
+                        combined_dcvalues=LATEST_COMMON_VERSION.DoubleArrayWithUnits(
+                            value="1.0 5.0", count=2, units=LATEST_COMMON_VERSION.UomType.HZ
                         ),
-                        combined_dcslant_range_times=common_v450.DoubleArrayWithUnits(
-                            value="0.1 0.5", count=2, units=common_v450.UomType.S
+                        combined_dcslant_range_times=LATEST_COMMON_VERSION.DoubleArrayWithUnits(
+                            value="0.1 0.5", count=2, units=LATEST_COMMON_VERSION.UomType.S
                         ),
-                        combined_dcrmserror=common_v450.DoubleWithUnit(value=10, units=common_v450.UomType.HZ),
+                        combined_dcrmserror=LATEST_COMMON_VERSION.DoubleWithUnit(
+                            value=10, units=LATEST_COMMON_VERSION.UomType.HZ
+                        ),
                         combined_dcrmserror_above_threshold="false",
                     )
                 ],
                 count=1,
             ),
-            fm_rate_estimate_list=v450.FmRateEstimatesListType(
+            fm_rate_estimate_list=LATEST_VERSION.FmRateEstimatesListType(
                 fm_rate_estimate=[
-                    common_v450.SlantRangePolynomialType(
+                    LATEST_COMMON_VERSION.SlantRangePolynomialType(
                         azimuth_time="2021-01-01T00:00:00.000000",
-                        t0=common_v450.DoubleWithUnit(value=4.5, units=common_v450.UomType.S),
-                        polynomial=common_v450.DoubleArray(value="1.3 4.5", count=2),
+                        t0=LATEST_COMMON_VERSION.DoubleWithUnit(value=4.5, units=LATEST_COMMON_VERSION.UomType.S),
+                        polynomial=LATEST_COMMON_VERSION.DoubleArray(value="1.3 4.5", count=2),
                     )
                 ],
                 count=1,
@@ -845,7 +909,7 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
 
     def test_translate_error_counters(self):
         translated = common_annotation_l1.ErrorCountersType(1, 2)
-        model = v450.ErrorCountersType(num_isp_header_errors=1, num_isp_missing=2)
+        model = LATEST_VERSION.ErrorCountersType(num_isp_header_errors=1, num_isp_missing=2)
         self.assertEqual(translate_common_annotation_l1.translate_error_counters(model), translated)
         self.assertEqual(translate_common_annotation_l1.translate_error_counters_to_model(translated), model)
 
@@ -857,12 +921,12 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             iq_gain_imbalance=4.4,
             polarisation=common.PolarisationType.HV,
         )
-        model = v450.RawDataStatisticsType(
+        model = LATEST_VERSION.RawDataStatisticsType(
             i_bias=2.2,
             q_bias=1.1,
             iq_quadrature_departure=3.3,
             iq_gain_imbalance=4.4,
-            polarisation=common_v450.PolarisationType.HV,
+            polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
         )
         self.assertEqual(translate_common_annotation_l1.translate_raw_data_statistics(model), translated)
         self.assertEqual(translate_common_annotation_l1.translate_raw_data_statistics_to_model(translated), model)
@@ -884,21 +948,21 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 polarisation=common.PolarisationType.VV,
             ),
         ]
-        model = v450.RawDataStatisticsListType(
+        model = LATEST_VERSION.RawDataStatisticsListType(
             raw_data_statistics=[
-                v450.RawDataStatisticsType(
+                LATEST_VERSION.RawDataStatisticsType(
                     i_bias=2.2,
                     q_bias=1.1,
                     iq_quadrature_departure=3.3,
                     iq_gain_imbalance=4.4,
-                    polarisation=common_v450.PolarisationType.HV,
+                    polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
                 ),
-                v450.RawDataStatisticsType(
+                LATEST_VERSION.RawDataStatisticsType(
                     i_bias=12.2,
                     q_bias=11.1,
                     iq_quadrature_departure=13.3,
                     iq_gain_imbalance=14.4,
-                    polarisation=common_v450.PolarisationType.VV,
+                    polarisation=LATEST_COMMON_VERSION.PolarisationType.VV,
                 ),
             ],
             count=2,
@@ -934,35 +998,37 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             },
         )
 
-        model = v450.RawDataAnalysisType(
-            error_counters=v450.ErrorCountersType(
+        model = LATEST_VERSION.RawDataAnalysisType(
+            error_counters=LATEST_VERSION.ErrorCountersType(
                 num_isp_header_errors=1,
                 num_isp_missing=2,
             ),
-            raw_data_statistics_list=v450.RawDataStatisticsListType(
+            raw_data_statistics_list=LATEST_VERSION.RawDataStatisticsListType(
                 raw_data_statistics=[
-                    v450.RawDataStatisticsType(
+                    LATEST_VERSION.RawDataStatisticsType(
                         i_bias=2.2,
                         q_bias=1.1,
                         iq_quadrature_departure=3.3,
                         iq_gain_imbalance=4.4,
-                        polarisation=common_v450.PolarisationType.HV,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
                     ),
-                    v450.RawDataStatisticsType(
+                    LATEST_VERSION.RawDataStatisticsType(
                         i_bias=12.2,
                         q_bias=11.1,
                         iq_quadrature_departure=13.3,
                         iq_gain_imbalance=14.4,
-                        polarisation=common_v450.PolarisationType.VV,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.VV,
                     ),
                 ],
                 count=2,
             ),
-            in_out_band_power_ratio_list=v450.InOutBandPowerRatioListType(
+            in_out_band_power_ratio_list=LATEST_VERSION.InOutBandPowerRatioListType(
                 power_ratio_list=[
-                    v450.PowerRatioListType(
-                        power_ratio=[v450.PowerRatioType(azimuth_time="2021-01-01T00:00:00.000000", value=1.0)],
-                        polarisation=common_v450.PolarisationType.HH,
+                    LATEST_VERSION.PowerRatioListType(
+                        power_ratio=[
+                            LATEST_VERSION.PowerRatioType(azimuth_time="2021-01-01T00:00:00.000000", value=1.0)
+                        ],
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.HH,
                         count=1,
                     )
                 ],
@@ -1000,32 +1066,52 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             receive_power_tracking_d2_amplitude=11.2,
             receive_power_tracking_d2_phase=12.3,
         )
-        model = v450.InternalCalibrationSequenceType(
+        model = LATEST_VERSION.InternalCalibrationSequenceType(
             azimuth_time="2021-01-01T00:00:00.000000",
             drift_amplitude=1.1,
-            drift_phase=common_v450.FloatWithUnit(value=2.2, units=common_v450.UomType.RAD),
+            drift_phase=LATEST_COMMON_VERSION.FloatWithUnit(value=2.2, units=LATEST_COMMON_VERSION.UomType.RAD),
             model_drift_amplitude=3.3,
-            model_drift_phase=common_v450.FloatWithUnit(value=4.4, units=common_v450.UomType.RAD),
+            model_drift_phase=LATEST_COMMON_VERSION.FloatWithUnit(value=4.4, units=LATEST_COMMON_VERSION.UomType.RAD),
             relative_drift_valid_flag="true",
             absolute_drift_valid_flag="false",
-            cross_correlation_bandwidth=common_v450.FloatWithUnit(value=5.5, units=common_v450.UomType.HZ),
-            cross_correlation_pslr=common_v450.FloatWithUnit(value=6.6, units=common_v450.UomType.D_B),
-            cross_correlation_islr=common_v450.FloatWithUnit(value=7.7, units=common_v450.UomType.D_B),
-            cross_correlation_peak_location=common_v450.FloatWithUnit(value=8.8, units=common_v450.UomType.SAMPLES),
+            cross_correlation_bandwidth=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=5.5, units=LATEST_COMMON_VERSION.UomType.HZ
+            ),
+            cross_correlation_pslr=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=6.6, units=LATEST_COMMON_VERSION.UomType.D_B
+            ),
+            cross_correlation_islr=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=7.7, units=LATEST_COMMON_VERSION.UomType.D_B
+            ),
+            cross_correlation_peak_location=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=8.8, units=LATEST_COMMON_VERSION.UomType.SAMPLES
+            ),
             reconstructed_replica_valid_flag="true",
-            internal_time_delay=common_v450.FloatWithUnit(value=9.9, units=common_v450.UomType.S),
+            internal_time_delay=LATEST_COMMON_VERSION.FloatWithUnit(value=9.9, units=LATEST_COMMON_VERSION.UomType.S),
             internal_tx_channel_imbalance_amplitude=13.4,
-            internal_tx_channel_imbalance_phase=common_v450.FloatWithUnit(value=10.1, units=common_v450.UomType.RAD),
+            internal_tx_channel_imbalance_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=10.1, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             internal_rx_channel_imbalance_amplitude=13.4,
-            internal_rx_channel_imbalance_phase=common_v450.FloatWithUnit(value=10.1, units=common_v450.UomType.RAD),
+            internal_rx_channel_imbalance_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=10.1, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             transmit_power_tracking_d1_amplitude=11.2,
-            transmit_power_tracking_d1_phase=common_v450.FloatWithUnit(value=12.3, units=common_v450.UomType.RAD),
+            transmit_power_tracking_d1_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=12.3, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             receive_power_tracking_d1_amplitude=11.2,
-            receive_power_tracking_d1_phase=common_v450.FloatWithUnit(value=12.3, units=common_v450.UomType.RAD),
+            receive_power_tracking_d1_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=12.3, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             transmit_power_tracking_d2_amplitude=11.2,
-            transmit_power_tracking_d2_phase=common_v450.FloatWithUnit(value=12.3, units=common_v450.UomType.RAD),
+            transmit_power_tracking_d2_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=12.3, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             receive_power_tracking_d2_amplitude=11.2,
-            receive_power_tracking_d2_phase=common_v450.FloatWithUnit(value=12.3, units=common_v450.UomType.RAD),
+            receive_power_tracking_d2_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=12.3, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
         )
         self.assertEqual(translate_common_annotation_l1.translate_internal_calibration_sequence(model), translated)
         self.assertEqual(
@@ -1060,32 +1146,52 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             receive_power_tracking_d2_amplitude=11.2,
             receive_power_tracking_d2_phase=12.3,
         )
-        model_s_1 = v450.InternalCalibrationSequenceType(
+        model_s_1 = LATEST_VERSION.InternalCalibrationSequenceType(
             azimuth_time="2021-01-01T00:00:00.000000",
             drift_amplitude=1.1,
-            drift_phase=common_v450.FloatWithUnit(value=2.2, units=common_v450.UomType.RAD),
+            drift_phase=LATEST_COMMON_VERSION.FloatWithUnit(value=2.2, units=LATEST_COMMON_VERSION.UomType.RAD),
             model_drift_amplitude=3.3,
-            model_drift_phase=common_v450.FloatWithUnit(value=4.4, units=common_v450.UomType.RAD),
+            model_drift_phase=LATEST_COMMON_VERSION.FloatWithUnit(value=4.4, units=LATEST_COMMON_VERSION.UomType.RAD),
             relative_drift_valid_flag="true",
             absolute_drift_valid_flag="false",
-            cross_correlation_bandwidth=common_v450.FloatWithUnit(value=5.5, units=common_v450.UomType.HZ),
-            cross_correlation_pslr=common_v450.FloatWithUnit(value=6.6, units=common_v450.UomType.D_B),
-            cross_correlation_islr=common_v450.FloatWithUnit(value=7.7, units=common_v450.UomType.D_B),
-            cross_correlation_peak_location=common_v450.FloatWithUnit(value=8.8, units=common_v450.UomType.SAMPLES),
+            cross_correlation_bandwidth=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=5.5, units=LATEST_COMMON_VERSION.UomType.HZ
+            ),
+            cross_correlation_pslr=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=6.6, units=LATEST_COMMON_VERSION.UomType.D_B
+            ),
+            cross_correlation_islr=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=7.7, units=LATEST_COMMON_VERSION.UomType.D_B
+            ),
+            cross_correlation_peak_location=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=8.8, units=LATEST_COMMON_VERSION.UomType.SAMPLES
+            ),
             reconstructed_replica_valid_flag="true",
-            internal_time_delay=common_v450.FloatWithUnit(value=9.9, units=common_v450.UomType.S),
+            internal_time_delay=LATEST_COMMON_VERSION.FloatWithUnit(value=9.9, units=LATEST_COMMON_VERSION.UomType.S),
             internal_tx_channel_imbalance_amplitude=13.4,
-            internal_tx_channel_imbalance_phase=common_v450.FloatWithUnit(value=10.1, units=common_v450.UomType.RAD),
+            internal_tx_channel_imbalance_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=10.1, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             internal_rx_channel_imbalance_amplitude=13.4,
-            internal_rx_channel_imbalance_phase=common_v450.FloatWithUnit(value=10.1, units=common_v450.UomType.RAD),
+            internal_rx_channel_imbalance_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=10.1, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             transmit_power_tracking_d1_amplitude=11.2,
-            transmit_power_tracking_d1_phase=common_v450.FloatWithUnit(value=12.3, units=common_v450.UomType.RAD),
+            transmit_power_tracking_d1_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=12.3, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             receive_power_tracking_d1_amplitude=11.2,
-            receive_power_tracking_d1_phase=common_v450.FloatWithUnit(value=12.3, units=common_v450.UomType.RAD),
+            receive_power_tracking_d1_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=12.3, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             transmit_power_tracking_d2_amplitude=11.2,
-            transmit_power_tracking_d2_phase=common_v450.FloatWithUnit(value=12.3, units=common_v450.UomType.RAD),
+            transmit_power_tracking_d2_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=12.3, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             receive_power_tracking_d2_amplitude=11.2,
-            receive_power_tracking_d2_phase=common_v450.FloatWithUnit(value=12.3, units=common_v450.UomType.RAD),
+            receive_power_tracking_d2_phase=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=12.3, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
         )
         translated_s_2 = copy.deepcopy(translated_s_1)
         model_s_2 = copy.deepcopy(model_s_1)
@@ -1093,10 +1199,10 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         model_s_2.drift_amplitude = 5.6
 
         translated = [translated_s_1, translated_s_2]
-        model = v450.InternalCalibrationSequenceListType(
+        model = LATEST_VERSION.InternalCalibrationSequenceListType(
             internal_calibration_sequence=[model_s_1, model_s_2],
             count=2,
-            polarisation=common_v450.PolarisationType.HV,
+            polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
         )
         self.assertEqual(
             translate_common_annotation_l1.translate_internal_calibration_sequence_list(model),
@@ -1111,7 +1217,7 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
 
     def test_translate_noise_sequence(self):
         translated = common_annotation_l1.NoiseSequenceType(PreciseDateTime.from_numeric_datetime(2021), 5.4, 1250)
-        model = v450.NoiseSequenceType(
+        model = LATEST_VERSION.NoiseSequenceType(
             azimuth_time="2021-01-01T00:00:00.000000",
             noise_power_correction_factor=5.4,
             number_of_noise_lines=1250,
@@ -1124,21 +1230,21 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             common_annotation_l1.NoiseSequenceType(PreciseDateTime.from_numeric_datetime(2021), 5.4, 1250),
             common_annotation_l1.NoiseSequenceType(PreciseDateTime.from_numeric_datetime(2022), 5.6, 320),
         ]
-        model = v450.NoiseSequenceListType(
+        model = LATEST_VERSION.NoiseSequenceListType(
             noise_sequence=[
-                v450.NoiseSequenceType(
+                LATEST_VERSION.NoiseSequenceType(
                     azimuth_time="2021-01-01T00:00:00.000000",
                     noise_power_correction_factor=5.4,
                     number_of_noise_lines=1250,
                 ),
-                v450.NoiseSequenceType(
+                LATEST_VERSION.NoiseSequenceType(
                     azimuth_time="2022-01-01T00:00:00.000000",
                     noise_power_correction_factor=5.6,
                     number_of_noise_lines=320,
                 ),
             ],
             count=2,
-            polarisation=common_v450.PolarisationType.VH,
+            polarisation=LATEST_COMMON_VERSION.PolarisationType.VH,
         )
         self.assertEqual(
             translate_common_annotation_l1.translate_noise_sequence_list(model),
@@ -1158,11 +1264,15 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 common.PolarisationType.HV: 4.5,
             }
         )
-        model = v450.RadiometricCalibrationType(
-            absolute_calibration_constant_list=v450.CalibrationConstantListType(
+        model = LATEST_VERSION.RadiometricCalibrationType(
+            absolute_calibration_constant_list=LATEST_VERSION.CalibrationConstantListType(
                 absolute_calibration_constant=[
-                    common_v450.FloatWithPolarisation(value=34.5, polarisation=common_v450.PolarisationType.HH),
-                    common_v450.FloatWithPolarisation(value=4.5, polarisation=common_v450.PolarisationType.HV),
+                    LATEST_COMMON_VERSION.FloatWithPolarisation(
+                        value=34.5, polarisation=LATEST_COMMON_VERSION.PolarisationType.HH
+                    ),
+                    LATEST_COMMON_VERSION.FloatWithPolarisation(
+                        value=4.5, polarisation=LATEST_COMMON_VERSION.PolarisationType.HV
+                    ),
                 ],
                 count=2,
             )
@@ -1177,12 +1287,12 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             height_model_used_flag=True,
             roll_bias=0.2,
         )
-        model = v450.GeometryType(
-            height_model=common_v450.HeightModelType(
-                value=common_v450.HeightModelBaseType.COPERNICUS_DEM, version="version"
+        model = LATEST_VERSION.GeometryType(
+            height_model=LATEST_COMMON_VERSION.HeightModelType(
+                value=LATEST_COMMON_VERSION.HeightModelBaseType.COPERNICUS_DEM, version="version"
             ),
             height_model_used_flag="true",
-            roll_bias=common_v450.FloatWithUnit(value=0.2, units=common_v450.UomType.DEG),
+            roll_bias=LATEST_COMMON_VERSION.FloatWithUnit(value=0.2, units=LATEST_COMMON_VERSION.UomType.DEG),
         )
 
         self.assertEqual(translate_common_annotation_l1.translate_geometry(model), translated)
@@ -1212,7 +1322,7 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             invalid_blocks_percentage_threshold=0.6,
             polarisation=common.PolarisationType.HV,
         )
-        model = v450.QualityParametersType(
+        model = LATEST_VERSION.QualityParametersType(
             missing_ispfraction=0.1,
             max_ispgap=2,
             max_ispgap_threshold=3,
@@ -1229,11 +1339,15 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             max_invalid_drift_fraction=0.5,
             invalid_replica_fraction=0.6,
             invalid_dcestimates_fraction=0.7,
-            dc_rmserror_threshold=common_v450.FloatWithUnit(value=52.2, units=common_v450.UomType.HZ),
-            residual_ionospheric_phase_screen_std=common_v450.FloatWithUnit(value=2.1, units=common_v450.UomType.RAD),
+            dc_rmserror_threshold=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=52.2, units=LATEST_COMMON_VERSION.UomType.HZ
+            ),
+            residual_ionospheric_phase_screen_std=LATEST_COMMON_VERSION.FloatWithUnit(
+                value=2.1, units=LATEST_COMMON_VERSION.UomType.RAD
+            ),
             invalid_blocks_percentage=0.5,
             invalid_blocks_percentage_threshold=0.6,
-            polarisation=common_v450.PolarisationType.HV,
+            polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
         )
 
         self.assertEqual(translate_common_annotation_l1.translate_quality_parameters(model), translated)
@@ -1291,11 +1405,11 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 ),
             ],
         )
-        model = v450.QualityType(
+        model = LATEST_VERSION.QualityType(
             overall_product_quality_index=20,
-            quality_parameters_list=v450.QualityParametersListType(
+            quality_parameters_list=LATEST_VERSION.QualityParametersListType(
                 quality_parameters=[
-                    v450.QualityParametersType(
+                    LATEST_VERSION.QualityParametersType(
                         missing_ispfraction=0.1,
                         max_ispgap=2,
                         max_ispgap_threshold=3,
@@ -1312,15 +1426,17 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                         max_invalid_drift_fraction=0.5,
                         invalid_replica_fraction=0.6,
                         invalid_dcestimates_fraction=0.7,
-                        dc_rmserror_threshold=common_v450.FloatWithUnit(value=52.2, units=common_v450.UomType.HZ),
-                        residual_ionospheric_phase_screen_std=common_v450.FloatWithUnit(
-                            value=2.1, units=common_v450.UomType.RAD
+                        dc_rmserror_threshold=LATEST_COMMON_VERSION.FloatWithUnit(
+                            value=52.2, units=LATEST_COMMON_VERSION.UomType.HZ
+                        ),
+                        residual_ionospheric_phase_screen_std=LATEST_COMMON_VERSION.FloatWithUnit(
+                            value=2.1, units=LATEST_COMMON_VERSION.UomType.RAD
                         ),
                         invalid_blocks_percentage=0.5,
                         invalid_blocks_percentage_threshold=0.6,
-                        polarisation=common_v450.PolarisationType.HV,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
                     ),
-                    v450.QualityParametersType(
+                    LATEST_VERSION.QualityParametersType(
                         missing_ispfraction=0.1,
                         max_ispgap=2,
                         max_ispgap_threshold=3,
@@ -1337,13 +1453,15 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                         max_invalid_drift_fraction=0.5,
                         invalid_replica_fraction=0.6,
                         invalid_dcestimates_fraction=0.7,
-                        dc_rmserror_threshold=common_v450.FloatWithUnit(value=52.2, units=common_v450.UomType.HZ),
-                        residual_ionospheric_phase_screen_std=common_v450.FloatWithUnit(
-                            value=2.1, units=common_v450.UomType.RAD
+                        dc_rmserror_threshold=LATEST_COMMON_VERSION.FloatWithUnit(
+                            value=52.2, units=LATEST_COMMON_VERSION.UomType.HZ
+                        ),
+                        residual_ionospheric_phase_screen_std=LATEST_COMMON_VERSION.FloatWithUnit(
+                            value=2.1, units=LATEST_COMMON_VERSION.UomType.RAD
                         ),
                         invalid_blocks_percentage=0.5,
                         invalid_blocks_percentage_threshold=0.6,
-                        polarisation=common_v450.PolarisationType.VH,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.VH,
                     ),
                 ],
                 count=2,
@@ -1364,16 +1482,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             channel_imbalance=common.ChannelImbalanceList(complex(3.2, 3.4), complex(4.2, 1.4)),
         )
 
-        model = v450.PolarimetricDistortionType(
-            cross_talk_list=common_v450.CrossTalkList(
-                cross_talk_hvrx=common_v450.Complex(re=0, im=1.2),
-                cross_talk_hvtx=common_v450.Complex(re=1, im=2.2),
-                cross_talk_vhrx=common_v450.Complex(re=2.2, im=-1.2),
-                cross_talk_vhtx=common_v450.Complex(re=3, im=1.2),
+        model = LATEST_VERSION.PolarimetricDistortionType(
+            cross_talk_list=LATEST_COMMON_VERSION.CrossTalkList(
+                cross_talk_hvrx=LATEST_COMMON_VERSION.Complex(re=0, im=1.2),
+                cross_talk_hvtx=LATEST_COMMON_VERSION.Complex(re=1, im=2.2),
+                cross_talk_vhrx=LATEST_COMMON_VERSION.Complex(re=2.2, im=-1.2),
+                cross_talk_vhtx=LATEST_COMMON_VERSION.Complex(re=3, im=1.2),
             ),
-            channel_imbalance_list=common_v450.ChannelImbalanceList(
-                channel_imbal_hvrx=common_v450.Complex(re=3.2, im=3.4),
-                channel_imbal_hvtx=common_v450.Complex(re=4.2, im=1.4),
+            channel_imbalance_list=LATEST_COMMON_VERSION.ChannelImbalanceList(
+                channel_imbal_hvrx=LATEST_COMMON_VERSION.Complex(re=3.2, im=3.4),
+                channel_imbal_hvtx=LATEST_COMMON_VERSION.Complex(re=4.2, im=1.4),
             ),
         )
         self.assertEqual(translate_common_annotation_l1.translate_polarimetric_distortion(model), translated)
@@ -1385,7 +1503,7 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             rfi_isolated_fmreport_list=[],
             rfi_persistent_fmreport_list=[],
         )
-        model = v450.RfiMitigationType(
+        model = LATEST_VERSION.RfiMitigationType(
             rfi_tmreport_list=None,
             rfi_isolated_fmreport_list=None,
             rfi_persistent_fmreport_list=None,
@@ -1420,36 +1538,36 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 )
             ],
         )
-        model = v450.RfiMitigationType(
-            rfi_tmreport_list=v450.RfiTmreportListType(
+        model = LATEST_VERSION.RfiMitigationType(
+            rfi_tmreport_list=LATEST_VERSION.RfiTmreportListType(
                 rfi_tmreport=[
-                    v450.RfiTmreportType(
+                    LATEST_VERSION.RfiTmreportType(
                         percentage_affected_lines=0.2,
                         avg_percentage_affected_samples=0.5,
                         max_percentage_affected_samples=0.6,
-                        polarisation=common_v450.PolarisationType.HV,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.HV,
                     )
                 ],
                 count=1,
             ),
-            rfi_isolated_fmreport_list=v450.RfiIsolatedFmreportListType(
+            rfi_isolated_fmreport_list=LATEST_VERSION.RfiIsolatedFmreportListType(
                 rfi_isolated_fmreport=[
-                    v450.RfiIsolatedFmreportType(
+                    LATEST_VERSION.RfiIsolatedFmreportType(
                         percentage_affected_lines=0.8,
                         max_percentage_affected_bw=0.1,
                         avg_percentage_affected_bw=0.05,
-                        polarisation=common_v450.PolarisationType.VH,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.VH,
                     )
                 ],
                 count=1,
             ),
-            rfi_persistent_fmreport_list=v450.RfiPersistentFmreportListType(
+            rfi_persistent_fmreport_list=LATEST_VERSION.RfiPersistentFmreportListType(
                 rfi_persistent_fmreport=[
-                    v450.RfiPersistentFmreportType(
+                    LATEST_VERSION.RfiPersistentFmreportType(
                         max_percentage_affected_bw=0.2,
                         avg_percentage_affected_bw=0.15,
                         percentage_affected_lines=0.2,
-                        polarisation=common_v450.PolarisationType.VV,
+                        polarisation=LATEST_COMMON_VERSION.PolarisationType.VV,
                     )
                 ],
                 count=1,

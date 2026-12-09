@@ -23,28 +23,32 @@ from bps.transcoder.io import (
 )
 from bps.transcoder.io.v445 import main_annotation_models_l2a_fd as v445
 from bps.transcoder.io.v450 import main_annotation_models_l2a_fd as v450
+from bps.transcoder.io.v460 import main_annotation_models_l2a_fd as v460
 
-CompressionOptionsL2A = v450.CompressionOptionsL2A | v445.CompressionOptionsL2A
-ProcessingParametersL2AType = v450.ProcessingParametersL2AType | v445.ProcessingParametersL2AType
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
+CompressionOptionsL2A = v460.CompressionOptionsL2A | v450.CompressionOptionsL2A | v445.CompressionOptionsL2A
+ProcessingParametersL2AType = (
+    v460.ProcessingParametersL2AType | v450.ProcessingParametersL2AType | v445.ProcessingParametersL2AType
+)
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
 
-LATEST_VERSION = v450
+LATEST_VERSION = v460
 
 
 def translate_compression_options_l2a_fd(
     options: CompressionOptionsL2A,
 ) -> main_annotation_l2a_fd.CompressionOptionsL2AFD:
-    if isinstance(options, v450.CompressionOptionsL2A):
+    if isinstance(options, (v460.CompressionOptionsL2A, v450.CompressionOptionsL2A)):
         geometric_lut_options = main_annotation_l2a_fd.CompressionFactorLeastSignificantDigitType(
             options.ads.geometric_luts.compression_factor,
             options.ads.geometric_luts.least_significant_digit,
         )
-    else:
-        assert isinstance(options, v445.CompressionOptionsL2A)
+    elif isinstance(options, v445.CompressionOptionsL2A):
         bps_logger.warning("Geometric LUT options are not available for older versions; using default values.")
         geometric_lut_options = main_annotation_l2a_fd.CompressionFactorLeastSignificantDigitType(
             compression_factor=5, least_significant_digit=5
         )
+    else:
+        raise TypeError("Unknown compression options type")
 
     return main_annotation_l2a_fd.CompressionOptionsL2AFD(
         mds=main_annotation_l2a_fd.CompressionOptionsL2AFD.Mds(
@@ -206,6 +210,7 @@ def read_main_annotation_l2a_fd(
         file,
         "l2a fd",
         [
+            ("v460", v460.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],

@@ -60,7 +60,8 @@ class BIOMASSL2aMainADSProcessingParametersFH:
     model_inversion: str
     spectral_decorrelation_compensation_flag: bool
     snr_decorrelation_compensation_flag: bool
-    correct_terrain_slopes_flag: bool
+    forest_masking_flag: bool
+    pol_in_sarground_phase_correction_flag: bool
     normalised_height_estimation_range: common.MinMaxType
     normalised_wavenumber_estimation_range: common_annotation_l2l3.MinMaxNumType
     ground_to_volume_ratio_range: common_annotation_l2l3.MinMaxNumType
@@ -68,9 +69,13 @@ class BIOMASSL2aMainADSProcessingParametersFH:
     temporal_decorrelation_ground_to_volume_ratio: float
     residual_decorrelation: float
     product_resolution: float
+    coherence_estimation_resolution_factor: int
     uncertainty_valid_values_limits: common.MinMaxType
     vertical_wavenumber_valid_values_limits: common.MinMaxType
+    three_days_pair_vertical_wavenumber_limits: common.MinMaxType
+    six_days_pair_vertical_wavenumber_limits: common.MinMaxType
     lower_height_limit: float
+    forest_height_averaging_method: str
     upsampling_factor: int
     vertical_reflectivity_default_profile: list[float]
 

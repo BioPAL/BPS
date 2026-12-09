@@ -19,15 +19,21 @@ from bps.transcoder.io import (
 )
 from bps.transcoder.io.v445 import main_annotation_models_l2b_agb as v445
 from bps.transcoder.io.v450 import main_annotation_models_l2b_agb as v450
+from bps.transcoder.io.v460 import main_annotation_models_l2b_agb as v460
 
-ReferenceSelectionType = v450.ReferenceSelectionType | v445.ReferenceSelectionType
-AgbIndexingType = v450.AgbIndexingType | v445.AgbIndexingType
+ReferenceSelectionType = v460.ReferenceSelectionType | v450.ReferenceSelectionType | v445.ReferenceSelectionType
+AgbIndexingType = v460.AgbIndexingType | v450.AgbIndexingType | v445.AgbIndexingType
 EstimatedParametersPolarisationTypePolarisations = (
-    v450.EstimatedParametersPolarisationTypePolarisations | v445.EstimatedParametersPolarisationTypePolarisations
+    v460.EstimatedParametersPolarisationTypePolarisations
+    | v450.EstimatedParametersPolarisationTypePolarisations
+    | v445.EstimatedParametersPolarisationTypePolarisations
 )
-BackscatterLimitsType = v450.BackscatterLimitsType | v445.BackscatterLimitsType
+BackscatterLimitsType = v460.BackscatterLimitsType | v450.BackscatterLimitsType | v445.BackscatterLimitsType
+EstimatedParametersL2BAgb = (
+    v460.EstimatedParametersL2BAgb | v450.EstimatedParametersL2BAgb | v445.EstimatedParametersL2BAgb
+)
 
-LATEST_VERSION = v450
+LATEST_VERSION = v460
 
 
 def translate_reference_selection_type(
@@ -84,9 +90,6 @@ def translate_backscatter_limits_to_model(
         vh=translate_common.translate_min_max_type_to_model(limits[common.PolarisationType.HV]),
         vv=translate_common.translate_min_max_type_to_model(limits[common.PolarisationType.VV]),
     )
-
-
-EstimatedParametersL2BAgb = v450.EstimatedParametersL2BAgb | v445.EstimatedParametersL2BAgb
 
 
 def translate_estimated_parameters(
@@ -153,7 +156,7 @@ def translate_estimated_parameters_to_model(
     )
 
 
-CompressionOptionsL2B = v450.CompressionOptionsL2B | v445.CompressionOptionsL2B
+CompressionOptionsL2B = v460.CompressionOptionsL2B | v450.CompressionOptionsL2B | v445.CompressionOptionsL2B
 
 
 def translate_compression_options_l2b_agb(
@@ -207,7 +210,9 @@ def translate_compression_options_l2b_agb_to_model(
     )
 
 
-ProcessingParametersL2BType = v450.ProcessingParametersL2BType | v445.ProcessingParametersL2BType
+ProcessingParametersL2BType = (
+    v460.ProcessingParametersL2BType | v450.ProcessingParametersL2BType | v445.ProcessingParametersL2BType
+)
 
 
 def translate_processing_parameters_l2b_agb(
@@ -272,7 +277,7 @@ def translate_processing_parameters_l2b_agb_to_model(
     )
 
 
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
 
 
 def translate_main_annotation_l2b_agb(
@@ -309,6 +314,7 @@ def read_main_annotation_l2b_agb(
         file,
         "l2b agb",
         [
+            ("v460", v460.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],

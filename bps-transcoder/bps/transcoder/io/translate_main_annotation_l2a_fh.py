@@ -23,25 +23,28 @@ from bps.transcoder.io import (
 )
 from bps.transcoder.io.v445 import main_annotation_models_l2a_fh as v445
 from bps.transcoder.io.v450 import main_annotation_models_l2a_fh as v450
+from bps.transcoder.io.v460 import main_annotation_models_l2a_fh as v460
 
-CompressionOptionsL2A = v450.CompressionOptionsL2A | v445.CompressionOptionsL2A
-LATEST_VERSION = v450
+CompressionOptionsL2A = v460.CompressionOptionsL2A | v450.CompressionOptionsL2A | v445.CompressionOptionsL2A
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
+LATEST_VERSION = v460
 
 
 def translate_compression_options_l2a_fh(
     options: CompressionOptionsL2A,
 ) -> main_annotation_l2a_fh.CompressionOptionsL2AFH:
-    if isinstance(options, v450.CompressionOptionsL2A):
+    if isinstance(options, (v460.CompressionOptionsL2A, v450.CompressionOptionsL2A)):
         geometric_lut_options = main_annotation_l2a_fh.CompressionFactorLeastSignificantDigitType(
             options.ads.geometric_luts.compression_factor,
             options.ads.geometric_luts.least_significant_digit,
         )
-    else:
-        assert isinstance(options, v445.CompressionOptionsL2A)
+    elif isinstance(options, v445.CompressionOptionsL2A):
         bps_logger.warning("Geometric LUT options are not available for older versions; using default values.")
         geometric_lut_options = main_annotation_l2a_fh.CompressionFactorLeastSignificantDigitType(
             compression_factor=5, least_significant_digit=5
         )
+    else:
+        raise TypeError("Unknown compression options type")
 
     return main_annotation_l2a_fh.CompressionOptionsL2AFH(
         mds=main_annotation_l2a_fh.CompressionOptionsL2AFH.Mds(
@@ -88,8 +91,12 @@ def translate_compression_options_l2a_fh_to_model(
     )
 
 
-VerticalReflectivityProfileType = v450.VerticalReflectivityProfileType | v445.VerticalReflectivityProfileType
-ProcessingParametersL2AType = v450.ProcessingParametersL2AType | v445.ProcessingParametersL2AType
+VerticalReflectivityProfileType = (
+    v460.VerticalReflectivityProfileType | v450.VerticalReflectivityProfileType | v445.VerticalReflectivityProfileType
+)
+ProcessingParametersL2AType = (
+    v460.ProcessingParametersL2AType | v450.ProcessingParametersL2AType | v445.ProcessingParametersL2AType
+)
 
 
 def translate_vertical_reflectivity_profile(
@@ -111,6 +118,29 @@ def translate_processing_parameters_l2a_fh(
     params: ProcessingParametersL2AType,
 ) -> main_annotation_l2a_fh.BIOMASSL2aMainADSProcessingParametersFH:
     """Translate FH L2A processing parameters from their model."""
+    if not isinstance(params, v460.ProcessingParametersL2AType):
+        bps_logger.warning("...")
+        forest_masking_flag = False
+        pol_in_sarground_phase_correction_flag = False
+        coherence_estimation_resolution_factor = 1
+        # params.correct_terrain_slopes_flag is unused and no longer available since v460
+        three_days_pair_vertical_wavenumber_limits = common.MinMaxType(min=1, max=2)
+        six_days_pair_vertical_wavenumber_limits = common.MinMaxType(min=1, max=2)
+        forest_height_averaging_method = "mean"
+    else:
+        forest_masking_flag = translate_common.translate_bool(params.forest_masking_flag)
+        pol_in_sarground_phase_correction_flag = translate_common.translate_bool(
+            params.pol_in_sarground_phase_correction_flag
+        )
+        coherence_estimation_resolution_factor = params.coherence_estimation_resolution_factor
+        three_days_pair_vertical_wavenumber_limits = translate_common.translate_min_max_type(
+            params.three_days_pair_vertical_wavenumber_limits
+        )
+        six_days_pair_vertical_wavenumber_limits = translate_common.translate_min_max_type(
+            params.six_days_pair_vertical_wavenumber_limits
+        )
+        forest_height_averaging_method = params.forest_height_averaging_method.value
+
     return main_annotation_l2a_fh.BIOMASSL2aMainADSProcessingParametersFH(
         processor_version=params.processor_version,
         product_generation_time=translate_common.translate_datetime(params.product_generation_time),
@@ -124,7 +154,8 @@ def translate_processing_parameters_l2a_fh(
             params.spectral_decorrelation_compensation_flag
         ),
         snr_decorrelation_compensation_flag=translate_common.translate_bool(params.snrdecorrelation_compensation),
-        correct_terrain_slopes_flag=translate_common.translate_bool(params.correct_terrain_slopes_flag),
+        forest_masking_flag=forest_masking_flag,
+        pol_in_sarground_phase_correction_flag=pol_in_sarground_phase_correction_flag,
         normalised_height_estimation_range=translate_common.translate_min_max_type(
             params.normalised_height_estimation_range
         ),
@@ -140,11 +171,15 @@ def translate_processing_parameters_l2a_fh(
         temporal_decorrelation_ground_to_volume_ratio=params.temporal_decorrelation_ground_to_volume_ratio,
         residual_decorrelation=params.residual_decorrelation,
         product_resolution=translate_common.translate_float_with_unit(params.product_resolution),
+        coherence_estimation_resolution_factor=coherence_estimation_resolution_factor,
         uncertainty_valid_values_limits=translate_common.translate_min_max_type(params.uncertainty_validvalues_limits),
         vertical_wavenumber_valid_values_limits=translate_common.translate_min_max_type(
             params.vertical_wavenumber_validvalues_limits
         ),
+        three_days_pair_vertical_wavenumber_limits=three_days_pair_vertical_wavenumber_limits,
+        six_days_pair_vertical_wavenumber_limits=six_days_pair_vertical_wavenumber_limits,
         lower_height_limit=translate_common.translate_float_with_unit(params.lower_height_limit),
+        forest_height_averaging_method=forest_height_averaging_method,
         upsampling_factor=params.upsampling_factor,
         vertical_reflectivity_default_profile=translate_vertical_reflectivity_profile(
             params.vertical_reflectivity_default_profile
@@ -173,7 +208,10 @@ def translate_processing_parameters_l2a_fh_to_model(
         snrdecorrelation_compensation=translate_common.translate_bool_to_model(
             params.snr_decorrelation_compensation_flag
         ),
-        correct_terrain_slopes_flag=translate_common.translate_bool_to_model(params.correct_terrain_slopes_flag),
+        forest_masking_flag=translate_common.translate_bool_to_model(params.forest_masking_flag),
+        pol_in_sarground_phase_correction_flag=translate_common.translate_bool_to_model(
+            params.pol_in_sarground_phase_correction_flag
+        ),
         normalised_height_estimation_range=translate_common.translate_min_max_type_to_model(
             params.normalised_height_estimation_range
         ),
@@ -191,21 +229,28 @@ def translate_processing_parameters_l2a_fh_to_model(
         product_resolution=translate_common.translate_float_with_unit_to_model(
             params.product_resolution, common.UomType.M
         ),
+        coherence_estimation_resolution_factor=params.coherence_estimation_resolution_factor,
         uncertainty_validvalues_limits=translate_common.translate_min_max_type_to_model(
             params.uncertainty_valid_values_limits
         ),
         vertical_wavenumber_validvalues_limits=translate_common.translate_min_max_type_to_model(
             params.vertical_wavenumber_valid_values_limits
         ),
+        three_days_pair_vertical_wavenumber_limits=translate_common.translate_min_max_type_to_model(
+            params.three_days_pair_vertical_wavenumber_limits
+        ),
+        six_days_pair_vertical_wavenumber_limits=translate_common.translate_min_max_type_to_model(
+            params.six_days_pair_vertical_wavenumber_limits
+        ),
         lower_height_limit=translate_common.translate_float_with_unit_to_model(
             params.lower_height_limit, common.UomType.M
+        ),
+        forest_height_averaging_method=LATEST_VERSION.ForestHeightAveragingMethodType(
+            params.forest_height_averaging_method
         ),
         upsampling_factor=params.upsampling_factor,
         compression_options=translate_compression_options_l2a_fh_to_model(params.compression_options),
     )
-
-
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
 
 
 def translate_main_annotation_l2a_fh(
@@ -246,6 +291,7 @@ def read_main_annotation_l2a_fh(
         file,
         "l2a fh",
         [
+            ("v460", v460.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],
