@@ -301,11 +301,6 @@
 					<xsd:documentation>True if SNR decorrelation compensation has to be performed, False otherwise.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="correctTerrainSlopesFlag" type="bool">
-				<xsd:annotation>
-					<xsd:documentation>True (Default) if terrain slope correction is to be applied, False otherwise.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
 			<xsd:element name="forestMaskingFlag" type="bool">
 				<xsd:annotation>
 					<xsd:documentation>True if forest/non-forest map masking should be performed during L2a products merging, false otherwise.</xsd:documentation>

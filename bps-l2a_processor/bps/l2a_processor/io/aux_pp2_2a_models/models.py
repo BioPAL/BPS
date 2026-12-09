@@ -1339,8 +1339,6 @@ class Fhtype:
         True if spectral decorrelation compensation has to be performed, False otherwise.
     snrdecorrelation_compensation_flag
         True if SNR decorrelation compensation has to be performed, False otherwise.
-    correct_terrain_slopes_flag
-        True (Default) if terrain slope correction is to be applied, False otherwise.
     forest_masking_flag
         True if forest/non-forest map masking should be performed during L2a products merging, false otherwise.
     pol_in_sarground_phase_correction_flag
@@ -1449,9 +1447,6 @@ class Fhtype:
             "namespace": "",
             "pattern": r"(false)|(true)",
         }
-    )
-    correct_terrain_slopes_flag: str = field(
-        metadata={"name": "correctTerrainSlopesFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
     )
     forest_masking_flag: str = field(
         metadata={"name": "forestMaskingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
