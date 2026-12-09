@@ -22,28 +22,36 @@ from bps.transcoder.io import (
 )
 from bps.transcoder.io.v445 import main_annotation_models_l2a_gn as v445
 from bps.transcoder.io.v450 import main_annotation_models_l2a_gn as v450
+from bps.transcoder.io.v460 import main_annotation_models_l2a_gn as v460
 
-CompressionOptionsL2A = v450.CompressionOptionsL2A | v445.CompressionOptionsL2A
-ProcessingParametersL2AType = v450.ProcessingParametersL2AType | v445.ProcessingParametersL2AType
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
-LATEST_VERSION = v450
+CompressionOptionsL2A = v460.CompressionOptionsL2A | v450.CompressionOptionsL2A | v445.CompressionOptionsL2A
+ProcessingParametersL2AType = (
+    v460.ProcessingParametersL2AType | v450.ProcessingParametersL2AType | v445.ProcessingParametersL2AType
+)
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
+LATEST_VERSION = v460
 
 
 def translate_compression_options_l2a_gn(
     options: CompressionOptionsL2A,
 ) -> main_annotation_l2a_gn.CompressionOptionsL2AGN:
-    if isinstance(options, v450.CompressionOptionsL2A):
+    if isinstance(options, (v460.CompressionOptionsL2A, v450.CompressionOptionsL2A)):
         geometric_lut_options = main_annotation_l2a_gn.CompressionFactorLeastSignificantDigitType(
             options.ads.geometric_luts.compression_factor,
             options.ads.geometric_luts.least_significant_digit,
         )
-    else:
-        assert isinstance(options, v445.CompressionOptionsL2A)
+        geometric_lut_options = main_annotation_l2a_gn.CompressionFactorLeastSignificantDigitType(
+            options.ads.geometric_luts.compression_factor,
+            options.ads.geometric_luts.least_significant_digit,
+        )
+    elif isinstance(options, v445.CompressionOptionsL2A):
         # The field was renamed from local_incidence_angle to geometric_luts in newer versions
         geometric_lut_options = main_annotation_l2a_gn.CompressionFactorLeastSignificantDigitType(
             options.ads.local_incidence_angle.compression_factor,
             options.ads.local_incidence_angle.least_significant_digit,
         )
+    else:
+        raise TypeError("Unknown compression options type")
 
     return main_annotation_l2a_gn.CompressionOptionsL2AGN(
         mds=main_annotation_l2a_gn.CompressionOptionsL2AGN.Mds(
@@ -184,6 +192,7 @@ def read_main_annotation_l2a_gn(
         file,
         "l2a gn",
         [
+            ("v460", v460.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],

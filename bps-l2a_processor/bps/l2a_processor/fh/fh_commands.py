@@ -853,6 +853,14 @@ class FH:
             min=self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits.min,
             max=self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits.max,
         )
+        three_days_pair_vertical_wavenumber_limits = common.MinMaxType(
+            min=self.aux_pp2_2a.fh.three_days_pair_vertical_wavenumber_limits.min,
+            max=self.aux_pp2_2a.fh.three_days_pair_vertical_wavenumber_limits.max,
+        )
+        six_days_pair_vertical_wavenumber_limits = common.MinMaxType(
+            min=self.aux_pp2_2a.fh.six_days_pair_vertical_wavenumber_limits.min,
+            max=self.aux_pp2_2a.fh.six_days_pair_vertical_wavenumber_limits.max,
+        )
 
         main_ads_processing_parameters = main_annotation_l2a_fh.BIOMASSL2aMainADSProcessingParametersFH(
             bps.l2a_processor.__version__,
@@ -863,6 +871,8 @@ class FH:
             self.aux_pp2_2a.fh.model_inversion.value,
             self.aux_pp2_2a.fh.spectral_decorrelation_compensation_flag,
             self.aux_pp2_2a.fh.snr_decorrelation_compensation_flag,
+            self.aux_pp2_2a.fh.forest_masking_flag,
+            self.aux_pp2_2a.fh.pol_in_sarground_phase_correction_flag,
             normalised_height_estimation_range,
             normalised_wavenumber_estimation_range,
             ground_to_volume_ratio_range,
@@ -870,9 +880,13 @@ class FH:
             self.aux_pp2_2a.fh.temporal_decorrelation_ground_to_volume_ratio,
             self.aux_pp2_2a.fh.residual_decorrelation,
             self.aux_pp2_2a.fh.product_resolution,
+            self.aux_pp2_2a.fh.coherence_estimation_resolution_factor,
             uncertainty_valid_values_limits,
             vertical_wavenumber_valid_values_limits,
+            three_days_pair_vertical_wavenumber_limits,
+            six_days_pair_vertical_wavenumber_limits,
             self.aux_pp2_2a.fh.lower_height_limit,
+            self.aux_pp2_2a.fh.forest_height_averaging_method.value,
             self.aux_pp2_2a.fh.upsampling_factor,
             self.aux_pp2_2a.fh.vertical_reflectivity_default_profile.tolist(),
         )

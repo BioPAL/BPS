@@ -18,27 +18,31 @@ from bps.common.io.parsing import serialize
 from bps.transcoder.io import main_annotation_l2a_tfh, reader_core, translate_common, translate_common_annotation_l2l3
 from bps.transcoder.io.v445 import main_annotation_models_l2a_tfh as v445
 from bps.transcoder.io.v450 import main_annotation_models_l2a_tfh as v450
+from bps.transcoder.io.v460 import main_annotation_models_l2a_tfh as v460
 
-CompressionOptionsL2A = v450.CompressionOptionsL2A | v445.CompressionOptionsL2A
-ProcessingParametersL2AType = v450.ProcessingParametersL2AType | v445.ProcessingParametersL2AType
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
-LATEST_VERSION = v450
+CompressionOptionsL2A = v460.CompressionOptionsL2A | v450.CompressionOptionsL2A | v445.CompressionOptionsL2A
+ProcessingParametersL2AType = (
+    v460.ProcessingParametersL2AType | v450.ProcessingParametersL2AType | v445.ProcessingParametersL2AType
+)
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
+LATEST_VERSION = v460
 
 
 def translate_compression_options_l2a_tfh(
     options: CompressionOptionsL2A,
 ) -> main_annotation_l2a_tfh.CompressionOptionsL2ATFH:
-    if isinstance(options, v450.CompressionOptionsL2A):
+    if isinstance(options, (v460.CompressionOptionsL2A, v450.CompressionOptionsL2A)):
         geometric_lut_options = main_annotation_l2a_tfh.CompressionFactorLeastSignificantDigitType(
             options.ads.geometric_luts.compression_factor,
             options.ads.geometric_luts.least_significant_digit,
         )
-    else:
-        assert isinstance(options, v445.CompressionOptionsL2A)
+    elif isinstance(options, v445.CompressionOptionsL2A):
         bps_logger.warning("Geometric LUT options are not available for older versions; using default values.")
         geometric_lut_options = main_annotation_l2a_tfh.CompressionFactorLeastSignificantDigitType(
             compression_factor=5, least_significant_digit=5
         )
+    else:
+        raise TypeError("Unknown compression options type")
 
     return main_annotation_l2a_tfh.CompressionOptionsL2ATFH(
         mds=main_annotation_l2a_tfh.CompressionOptionsL2ATFH.Mds(
@@ -169,6 +173,7 @@ def read_main_annotation_l2a_tfh(
         file,
         "l2a tfh",
         [
+            ("v460", v460.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],

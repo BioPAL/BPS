@@ -31,11 +31,22 @@ BPS_PFD_TFH_VERSION = "not available"
 BPS_PFD_FD_VERSION = "V3.5.0"
 BPS_PFD_AGB_VERSION = "V3.5.0"
 
-ANNOTATION_VERSION = Literal["v450", "v445"]
-LATEST_VERSION_STR: ANNOTATION_VERSION = "v450"
+ANNOTATION_VERSION = Literal["v460", "v450", "v445"]
+LATEST_VERSION_STR: ANNOTATION_VERSION = "v460"
 
 ANNOTATION_LEVEL = Literal["l1ab", "l1c", "l2a fh", "l2a fd", "l2a gn", "l2a tfh", "l2b fh", "l2b fd", "l2b agb"]
 PFD_VERSION_MAPPING: dict[ANNOTATION_VERSION, dict[ANNOTATION_LEVEL, str]] = {
+    "v460": {
+        "l1ab": BPS_PFD_L1_VERSION,
+        "l1c": BPS_PFD_L1_VERSION,
+        "l2a fh": BPS_PFD_FH_VERSION,
+        "l2a fd": BPS_PFD_FD_VERSION,
+        "l2a gn": BPS_PFD_AGB_VERSION,
+        "l2a tfh": BPS_PFD_TFH_VERSION,
+        "l2b fh": BPS_PFD_FH_VERSION,
+        "l2b fd": BPS_PFD_FD_VERSION,
+        "l2b agb": BPS_PFD_AGB_VERSION,
+    },
     "v450": {
         "l1ab": BPS_PFD_L1_VERSION,
         "l1c": BPS_PFD_L1_VERSION,

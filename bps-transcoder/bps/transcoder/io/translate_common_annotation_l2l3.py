@@ -14,30 +14,43 @@ from bps.common.io import common
 from bps.transcoder.io import common_annotation_l2l3, translate_common
 from bps.transcoder.io.v445 import common_annotation_models_l2 as v445
 from bps.transcoder.io.v450 import common_annotation_models_l2 as v450
+from bps.transcoder.io.v460 import common_annotation_models_l2 as v460
 
-BpsFnfType = v450.BpsFnfType | v445.BpsFnfType
-StringListType = v450.StringListType | v445.StringListType
-PixelRepresentationChoiceType = v450.PixelRepresentationChoiceType | v445.PixelRepresentationChoiceType
-PixelTypeChoiceType = v450.PixelTypeChoiceType | v445.PixelTypeChoiceType
-NoDataValueChoiceType = v450.NoDataValueChoiceType | v445.NoDataValueChoiceType
-PolarisationListType = v450.PolarisationListType | v445.PolarisationListType
-AcquisitionType = v450.AcquisitionType | v445.AcquisitionType
-AcquisitionListType = v450.AcquisitionListType | v445.AcquisitionListType
-GeneralConfigurationParametersType = v450.GeneralConfigurationParametersType | v445.GeneralConfigurationParametersType
-ProductL2AType = v450.ProductL2AType | v445.ProductL2AType
-RasterImageType = v450.RasterImageType | v445.RasterImageType
-InputInformationL2AType = v450.InputInformationL2AType | v445.InputInformationL2AType
-InputInformationL2BL3ListType = v450.InputInformationL2BL3ListType | v445.InputInformationL2BL3ListType
-CalAbcoverageType = v450.CalAbcoverageType | v445.CalAbcoverageType
-PercentPixelsType = v450.PercentPixelsType | v445.PercentPixelsType
-CalAbfilteredCoverageType = v450.CalAbfilteredCoverageType | v445.CalAbfilteredCoverageType
-GncoverageListType = v450.GncoverageListType | v445.GncoverageListType
-MinMaxNumType = v450.MinMaxNumType | v445.MinMaxNumType
-ProductL2BL3Type = v450.ProductL2BL3Type | v445.ProductL2BL3Type
-GncoverageTilesListType = v450.GncoverageTilesListType | v445.GncoverageTilesListType
-CalAbcoverageTilesListType = v450.CalAbcoverageTilesListType | v445.CalAbcoverageTilesListType
+BpsFnfType = v460.BpsFnfType | v450.BpsFnfType | v445.BpsFnfType
+StringListType = v460.StringListType | v450.StringListType | v445.StringListType
+PixelRepresentationChoiceType = (
+    v460.PixelRepresentationChoiceType | v450.PixelRepresentationChoiceType | v445.PixelRepresentationChoiceType
+)
+PixelTypeChoiceType = v460.PixelTypeChoiceType | v450.PixelTypeChoiceType | v445.PixelTypeChoiceType
+NoDataValueChoiceType = v460.NoDataValueChoiceType | v450.NoDataValueChoiceType | v445.NoDataValueChoiceType
+PolarisationListType = v460.PolarisationListType | v450.PolarisationListType | v445.PolarisationListType
+AcquisitionType = v460.AcquisitionType | v450.AcquisitionType | v445.AcquisitionType
+AcquisitionListType = v460.AcquisitionListType | v450.AcquisitionListType | v445.AcquisitionListType
+GeneralConfigurationParametersType = (
+    v460.GeneralConfigurationParametersType
+    | v450.GeneralConfigurationParametersType
+    | v445.GeneralConfigurationParametersType
+)
+ProductL2AType = v460.ProductL2AType | v450.ProductL2AType | v445.ProductL2AType
+RasterImageType = v460.RasterImageType | v450.RasterImageType | v445.RasterImageType
+InputInformationL2AType = v460.InputInformationL2AType | v450.InputInformationL2AType | v445.InputInformationL2AType
+InputInformationL2BL3ListType = (
+    v460.InputInformationL2BL3ListType | v450.InputInformationL2BL3ListType | v445.InputInformationL2BL3ListType
+)
+CalAbcoverageType = v460.CalAbcoverageType | v450.CalAbcoverageType | v445.CalAbcoverageType
+PercentPixelsType = v460.PercentPixelsType | v450.PercentPixelsType | v445.PercentPixelsType
+CalAbfilteredCoverageType = (
+    v460.CalAbfilteredCoverageType | v450.CalAbfilteredCoverageType | v445.CalAbfilteredCoverageType
+)
+GncoverageListType = v460.GncoverageListType | v450.GncoverageListType | v445.GncoverageListType
+MinMaxNumType = v460.MinMaxNumType | v450.MinMaxNumType | v445.MinMaxNumType
+ProductL2BL3Type = v460.ProductL2BL3Type | v450.ProductL2BL3Type | v445.ProductL2BL3Type
+GncoverageTilesListType = v460.GncoverageTilesListType | v450.GncoverageTilesListType | v445.GncoverageTilesListType
+CalAbcoverageTilesListType = (
+    v460.CalAbcoverageTilesListType | v450.CalAbcoverageTilesListType | v445.CalAbcoverageTilesListType
+)
 
-LATEST_VERSION = v450
+LATEST_VERSION = v460
 
 
 def translate_bps_fnf_type(
