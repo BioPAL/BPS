@@ -283,8 +283,8 @@ def test_005_l2a(session: TestSession, env: Environment, data: DataRepository):
     )
 
     aux_pp2_path = data.pull("configurations/e2e/CONF-BPS-PP2-2A-ALL")
-    aux_pp2_2a = xml.Document(retrieve_aux_product_data_single_content(aux_pp2_path))
-    _update_aux_pp2_2a(aux_pp2_2a)
+    aux_pp2_2a_path = retrieve_aux_product_data_single_content(aux_pp2_path)
+    _update_aux_pp2_2a(aux_pp2_2a_path)
 
     job_order.set(
         "//List_of_Tasks/Task/Amount_of_RAM/text()",
@@ -765,28 +765,305 @@ def _check_products(
                 raise RuntimeError(f"Product {product.name} failed to read (error: {ex})") from ex
 
 
-def _update_aux_pp2_2a(aux_pp2_2a: xml.Document):
-    """Convert BPSv4.4.4 AUX-PP2-2A into the current one (BPS 4.5.0).
+def _update_aux_pp2_2a(aux_pp2_2a_path: Path):
+    """Convert BPSv4.4.4 AUX-PP2-2A into the current one (BPS 4.6.0.dev0).
 
-    - AGB/groundCancellation: removed computeGNPowerFlag.
-    - AGB/compressionOptions/ADS: localIncidenceAngle renamed to geometricLUTs.
-    - FD, FH, TFH compressionOptions/ADS: added geometricLUTs.
+    - in 4.5.0: AGB/groundCancellation: removed computeGNPowerFlag.
+    - in 4.5.0: AGB/compressionOptions/ADS: localIncidenceAngle renamed to geometricLUTs.
+    - in 4.5.0: FD, FH, TFH compressionOptions/ADS: added geometricLUTs.
+    - in in 4.6.0.dev0: FH added forestMaskingFlag, coherenceEstimationResolutionFactor,
+    threeDaysPairVerticalWavenumberLimits, sixDaysPairVerticalWavenumberLimits, forestHeightAveragingMethod
+    removed correctTerrainSlopesFlag
     """
-    aux_pp2_2a.set("//auxiliaryL2aProcessingParameters/@schemaVersion", AUX_FMT_VERSION_STR)
-    # AGB: flag no longer present in the schema.
-    aux_pp2_2a.remove("//AGB/groundCancellation/computeGNPowerFlag")
 
-    # AGB: rename localIncidenceAngle -> geometricLUTs. There is no rename primitive,
-    # so remove the old node; the new one is appended below with the same content
-    # (compressionFactor=5, least_significant_digit=5) and the same position (last in ADS).
-    aux_pp2_2a.remove("//AGB/compressionOptions/ADS/localIncidenceAngle")
+    aux_pp2_2a_text = """<?xml version="1.0" encoding="utf-8"?>
+<auxiliaryL2aProcessingParameters xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../support/bio-aux-pp2_2a.xsd" schemaVersion="3.7.0">
+	<general>
+		<applyCalibrationScreen>skp</applyCalibrationScreen>
+		<forestCoverageThreshold>0.0</forestCoverageThreshold>
+		<forestMaskInterpolationThreshold>0.5</forestMaskInterpolationThreshold>
+		<subsettingRule>geometry</subsettingRule>
+		<polarisationCombinationMethod>Average</polarisationCombinationMethod>
+	</general>
+	<AGB>
+		<l2aAGBProductDOI>10.57780/bio-65e97bc</l2aAGBProductDOI>
+		<productID>GN_L2A</productID>
+		<enableProductFlag>true</enableProductFlag>
+		<groundCancellation>
+			<radiometricCalibrationFlag>true</radiometricCalibrationFlag>
+			<emphasizedForestHeight units="m">30</emphasizedForestHeight>
+			<operationalMode>multi reference</operationalMode>
+			<imagesPairSelection count="2">
+				<acquisitionFolderName referenceImage="true">dummy1</acquisitionFolderName>
+				<acquisitionFolderName referenceImage="false">dummy2</acquisitionFolderName>
+			</imagesPairSelection>
+			<disableGroundCancellationFlag>false</disableGroundCancellationFlag>
+		</groundCancellation>
+		<productResolution units="m">100</productResolution>
+		<upsamplingFactor>1</upsamplingFactor>
+		<compressionOptions>
+			<MDS>
+				<GN>
+					<compressionFactor>5</compressionFactor>
+					<MAX_Z_ERROR>0.00001</MAX_Z_ERROR>
+				</GN>
+			</MDS>
+			<ADS>
+				<FNF>
+					<compressionFactor>5</compressionFactor>
+				</FNF>
+				<geometricLUTs>
+					<compressionFactor>5</compressionFactor>
+					<least_significant_digit>5</least_significant_digit>
+				</geometricLUTs>
+			</ADS>
+			<MDS_blockSize>128</MDS_blockSize>
+			<ADS_blockSize>128</ADS_blockSize>
+		</compressionOptions>
+	</AGB>
+	<FD>
+		<l2aFDProductDOI>10.57780/bio-65e97bc</l2aFDProductDOI>
+		<productID>FD_L2A</productID>
+		<enableProductFlag>true</enableProductFlag>
+		<groundCancellation>
+			<emphasizedForestHeight units="m">30</emphasizedForestHeight>
+			<operationalMode>single reference</operationalMode>
+			<imagesPairSelection count="2">
+				<acquisitionFolderName referenceImage="true">dummy1</acquisitionFolderName>
+				<acquisitionFolderName referenceImage="false">dummy2</acquisitionFolderName>
+			</imagesPairSelection>
+			<disableGroundCancellationFlag>false</disableGroundCancellationFlag>
+		</groundCancellation>
+		<significanceLevel>1.0</significanceLevel>
+		<productResolution units="m">50.0</productResolution>
+		<numericalDeterminantLimit>1.0e-12</numericalDeterminantLimit>
+		<upsamplingFactor>1</upsamplingFactor>
+		<compressionOptions>
+			<MDS>
+				<FD>
+					<compressionFactor>5</compressionFactor>
+				</FD>
+				<probabilityOfChange>
+					<compressionFactor>5</compressionFactor>
+					<MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+				</probabilityOfChange>
+				<CFM>
+					<compressionFactor>5</compressionFactor>
+				</CFM>
+			</MDS>
+			<ADS>
+				<FNF>
+					<compressionFactor>5</compressionFactor>
+				</FNF>
+				<ACM>
+					<compressionFactor>5</compressionFactor>
+					<least_significant_digit>5</least_significant_digit>
+				</ACM>
+				<numberOfAverages>
+					<compressionFactor>5</compressionFactor>
+				</numberOfAverages>
+				<geometricLUTs>
+					<compressionFactor>5</compressionFactor>
+					<least_significant_digit>5</least_significant_digit>
+				</geometricLUTs>
+			</ADS>
+			<MDS_blockSize>128</MDS_blockSize>
+			<ADS_blockSize>128</ADS_blockSize>
+		</compressionOptions>
+	</FD>
+	<FH>
+		<l2aFHProductDOI>10.57780/bio-65e97bc</l2aFHProductDOI>
+		<productID>FH_L2A</productID>
+		<enableProductFlag>true</enableProductFlag>
+		<verticalReflectivityOption>default profile</verticalReflectivityOption>
+		<verticalReflectivityDefaultProfile count="70">
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0</val>
+			<val>0.00707279</val>
+			<val>0.00943741</val>
+			<val>0.01248407</val>
+			<val>0.01637197</val>
+			<val>0.02128567</val>
+			<val>0.02743564</val>
+			<val>0.03505776</val>
+			<val>0.04441143</val>
+			<val>0.05577593</val>
+			<val>0.06944488</val>
+			<val>0.08571862</val>
+			<val>0.10489421</val>
+			<val>0.12725336</val>
+			<val>0.15304829</val>
+			<val>0.18248582</val>
+			<val>0.21571047</val>
+			<val>0.252787</val>
+			<val>0.2936836</val>
+			<val>0.33825645</val>
+			<val>0.38623704</val>
+			<val>0.43722319</val>
+			<val>0.49067496</val>
+			<val>0.54591627</val>
+			<val>0.60214297</val>
+			<val>0.65843762</val>
+			<val>0.71379103</val>
+			<val>0.76713002</val>
+			<val>0.81735044</val>
+			<val>0.86335432</val>
+			<val>0.90408916</val>
+			<val>0.93858779</val>
+			<val>0.96600633</val>
+			<val>0.98565853</val>
+			<val>0.99704424</val>
+			<val>0.99987063</val>
+			<val>0.99406466</val>
+			<val>0.97977621</val>
+			<val>0.95737169</val>
+			<val>0.92741841</val>
+			<val>0.89066068</val>
+			<val>0.84798913</val>
+			<val>0.80040487</val>
+			<val>0.74898066</val>
+			<val>0.69482097</val>
+			<val>0.63902326</val>
+			<val>0.58264209</val>
+			<val>0.52665775</val>
+			<val>0.4719506</val>
+			<val>0.41928183</val>
+			<val>0.36928101</val>
+		</verticalReflectivityDefaultProfile>
+		<modelInversion>dual</modelInversion>
+		<spectralDecorrelationCompensationFlag>true</spectralDecorrelationCompensationFlag>
+		<SNRDecorrelationCompensationFlag>false</SNRDecorrelationCompensationFlag>
+		<forestMaskingFlag>true</forestMaskingFlag>
+		<PolInSARgroundPhaseCorrectionFlag>true</PolInSARgroundPhaseCorrectionFlag>
+		<normalisedHeightEstimationRange>
+			<min>0.0</min>
+			<max>1.0</max>
+		</normalisedHeightEstimationRange>
+		<normalisedWavenumberEstimationRange>
+			<min>0.0</min>
+			<max>6.283185307179586</max>
+			<num>100</num>
+		</normalisedWavenumberEstimationRange>
+		<groundToVolumeRatioRange>
+			<min>0</min>
+			<max>3</max>
+			<num>40</num>
+		</groundToVolumeRatioRange>
+		<temporalDecorrelationEstimationRange>
+			<min>0.4</min>
+			<max>1.0</max>
+			<num>20</num>
+		</temporalDecorrelationEstimationRange>
+		<temporalDecorrelationGroundToVolumeRatio>0.0</temporalDecorrelationGroundToVolumeRatio>
+		<residualDecorrelation>0.97</residualDecorrelation>
+		<productResolution units="m">200</productResolution>
+		<coherenceEstimationResolutionFactor>2</coherenceEstimationResolutionFactor>
+		<uncertaintyValidvaluesLimits>
+			<min units="m">0.0</min>
+			<max units="m">100.0</max>
+		</uncertaintyValidvaluesLimits>
+		<verticalWavenumberValidvaluesLimits>
+			<min units="rad/m">0.0</min>
+			<max units="rad/m">0.3</max>
+		</verticalWavenumberValidvaluesLimits>
+		<threeDaysPairVerticalWavenumberLimits>
+			<min units="rad/m">0.02</min>
+			<max units="rad/m">0.07</max>
+		</threeDaysPairVerticalWavenumberLimits>
+		<sixDaysPairVerticalWavenumberLimits>
+			<min units="rad/m">0.06</min>
+			<max units="rad/m">0.14</max>
+		</sixDaysPairVerticalWavenumberLimits>
+		<lowerHeightLimit units="m">0.0</lowerHeightLimit>
+		<forestHeightAveragingMethod>mean</forestHeightAveragingMethod>
+		<upsamplingFactor>1</upsamplingFactor>
+		<compressionOptions>
+			<MDS>
+				<FH>
+					<compressionFactor>5</compressionFactor>
+					<MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+				</FH>
+				<Quality>
+					<compressionFactor>5</compressionFactor>
+					<MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+				</Quality>
+			</MDS>
+			<ADS>
+				<FNF>
+					<compressionFactor>5</compressionFactor>
+				</FNF>
+				<geometricLUTs>
+					<compressionFactor>5</compressionFactor>
+					<least_significant_digit>5</least_significant_digit>
+				</geometricLUTs>
+			</ADS>
+			<MDS_blockSize>128</MDS_blockSize>
+			<ADS_blockSize>128</ADS_blockSize>
+		</compressionOptions>
+	</FH>
+	<TFH>
+		<l2aTFHProductDOI>10.57780/bio-65e97bc</l2aTFHProductDOI>
+		<productID>TFH_L2A</productID>
+		<enableProductFlag>false</enableProductFlag>
+		<enableSuperResolution>true</enableSuperResolution>
+		<productResolution units="m">200</productResolution>
+		<regularizationNoiseFactor>1e-3</regularizationNoiseFactor>
+		<powerThreshold>0.8</powerThreshold>
+		<medianFactor>5</medianFactor>
+		<estimationValidValuesLimits>
+			<min units="m">5</min>
+			<max units="m">100</max>
+		</estimationValidValuesLimits>
+		<verticalRange>
+			<min units="m">-10</min>
+			<max units="m">80</max>
+			<sampling>5</sampling>
+		</verticalRange>
+		<compressionOptions>
+			<MDS>
+				<TFH>
+					<compressionFactor>5</compressionFactor>
+					<MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+				</TFH>
+				<Quality>
+					<compressionFactor>5</compressionFactor>
+					<MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+				</Quality>
+			</MDS>
+			<ADS>
+				<FNF>
+					<compressionFactor>5</compressionFactor>
+				</FNF>
+				<geometricLUTs>
+					<compressionFactor>5</compressionFactor>
+					<least_significant_digit>5</least_significant_digit>
+				</geometricLUTs>
+			</ADS>
+			<MDS_blockSize>128</MDS_blockSize>
+			<ADS_blockSize>128</ADS_blockSize>
+		</compressionOptions>
+	</TFH>
+</auxiliaryL2aProcessingParameters>"""
 
-    # AGB (renamed above), FD, FH, TFH: geometricLUTs is always the last child of ADS.
-    for product in ("AGB", "FD", "FH", "TFH"):
-        geometric_luts = f"//{product}/compressionOptions/ADS/geometricLUTs"
-        aux_pp2_2a.add(f"//{product}/compressionOptions/ADS", "geometricLUTs", "")
-        aux_pp2_2a.add(geometric_luts, "compressionFactor", "5")
-        aux_pp2_2a.add(geometric_luts, "least_significant_digit", "5")
+    aux_pp2_2a_path.write_text(aux_pp2_2a_text)
 
 
 if __name__ == "__main__":
