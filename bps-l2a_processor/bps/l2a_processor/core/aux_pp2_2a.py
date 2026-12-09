@@ -245,7 +245,6 @@ class L2aFHConf:
     model_inversion: ModelInversionOptions
     spectral_decorrelation_compensation_flag: bool
     snr_decorrelation_compensation_flag: bool
-    correct_terrain_slopes_flag: bool
     forest_masking_flag: bool
     pol_in_sarground_phase_correction_flag: bool
     normalised_height_estimation_range: MinMaxType

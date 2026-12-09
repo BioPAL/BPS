@@ -103,7 +103,6 @@ def translate_model_to_fh_conf(
             conf.spectral_decorrelation_compensation_flag
         ),
         snr_decorrelation_compensation_flag=translate_common.translate_bool(conf.snrdecorrelation_compensation_flag),
-        correct_terrain_slopes_flag=translate_common.translate_bool(conf.correct_terrain_slopes_flag),
         forest_masking_flag=translate_common.translate_bool(conf.forest_masking_flag),
         pol_in_sarground_phase_correction_flag=translate_common.translate_bool(
             conf.pol_in_sarground_phase_correction_flag
