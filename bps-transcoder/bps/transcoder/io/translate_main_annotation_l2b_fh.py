@@ -13,11 +13,14 @@ from bps.common.io.parsing import parse, serialize
 from bps.transcoder.io import main_annotation_l2b_fh, reader_core, translate_common, translate_common_annotation_l2l3
 from bps.transcoder.io.v445 import main_annotation_models_l2b_fh as v445
 from bps.transcoder.io.v450 import main_annotation_models_l2b_fh as v450
+from bps.transcoder.io.v460 import main_annotation_models_l2b_fh as v460
 
-CompressionOptionsL2B = v450.CompressionOptionsL2B | v445.CompressionOptionsL2B
-ProcessingParametersL2BType = v450.ProcessingParametersL2BType | v445.ProcessingParametersL2BType
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
-LATEST_VERSION = v450
+CompressionOptionsL2B = v460.CompressionOptionsL2B | v450.CompressionOptionsL2B | v445.CompressionOptionsL2B
+ProcessingParametersL2BType = (
+    v460.ProcessingParametersL2BType | v450.ProcessingParametersL2BType | v445.ProcessingParametersL2BType
+)
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
+LATEST_VERSION = v460
 
 
 def translate_compression_options_l2b_fh(
@@ -138,6 +141,10 @@ def parse_v450(content: str) -> v450.MainAnnotation:
     return parse(content, v450.MainAnnotation)
 
 
+def parse_v460(content: str) -> v460.MainAnnotation:
+    return parse(content, v460.MainAnnotation)
+
+
 def read_main_annotation_l2b_fh(
     file: Path,
 ) -> main_annotation_l2b_fh.MainAnnotationL2bFH:
@@ -146,6 +153,7 @@ def read_main_annotation_l2b_fh(
         file,
         "l2b fh",
         [
+            ("v460", v460.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],

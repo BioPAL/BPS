@@ -130,11 +130,11 @@ def run_l2a_processing(
     # Perform INT subsetting in case of TOM phase
     if (
         aux_pp2_2a.general.subsetting_rule.value == GeneralConf.SubsettingRules.MAINTAIN_ALL.value
-        and (aux_pp2_2a.fd.enable_product_flag or aux_pp2_2a.fh.enable_product_flag)
         and len(job_order.input_stack_acquisitions) > 3
+        and L2A_OUTPUT_PRODUCT_FD in job_order.output_products
     ):
         raise ValueError(
-            f"AUX PP2 2A configuration subsettingRule {GeneralConf.SubsettingRules.MAINTAIN_ALL.value} cannot be used if L2a FD or L2a FH are enabled. It works only for L2a GN and TOMO FH."
+            f"AUX PP2 2A configuration subsettingRule {GeneralConf.SubsettingRules.MAINTAIN_ALL.value} cannot be used if output products L2a FD algorithm is enabled. It works for L2a GN, FH and TOMO FH algorithms"
         )
 
     # getting input mission phase ID from primary image main annotation
@@ -245,6 +245,7 @@ def run_l2a_processing(
                     "azimuthTerrainSlope",
                     "waveNumbers",
                     "skpCalibrationPhaseScreen",
+                    "skpCalibrationPhaseScreenQuality",
                     "flatteningPhaseScreen",
                 ]:
                     nan_mask = data == FLOAT_NODATA_VALUE

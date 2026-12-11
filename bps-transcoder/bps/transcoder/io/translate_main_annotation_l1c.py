@@ -50,16 +50,25 @@ from bps.transcoder.io.translate_common import (
 )
 from bps.transcoder.io.v445 import main_annotation_models_l1c as v445
 from bps.transcoder.io.v450 import main_annotation_models_l1c as v450
+from bps.transcoder.io.v460 import main_annotation_models_l1c as v460
 
-StaProcessingParametersType = v450.StaProcessingParametersType | v445.StaProcessingParametersType
-StaCoregistrationParametersType = v450.StaCoregistrationParametersType | v445.StaCoregistrationParametersType
-StaInSarparametersType = v450.StaInSarparametersType | v445.StaInSarparametersType
-CoherenceHistogram = v450.StaQualityParametersType.CoherenceHistogram | v445.StaQualityParametersType.CoherenceHistogram
-StaQualityParametersType = v450.StaQualityParametersType | v445.StaQualityParametersType
-StaQualityType = v450.StaQualityType | v445.StaQualityType
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
+StaProcessingParametersType = (
+    v460.StaProcessingParametersType | v450.StaProcessingParametersType | v445.StaProcessingParametersType
+)
+StaCoregistrationParametersType = (
+    v460.StaCoregistrationParametersType | v450.StaCoregistrationParametersType | v445.StaCoregistrationParametersType
+)
+StaInSarparametersType = v460.StaInSarparametersType | v450.StaInSarparametersType | v445.StaInSarparametersType
+CoherenceHistogram = (
+    v460.StaQualityParametersType.CoherenceHistogram
+    | v450.StaQualityParametersType.CoherenceHistogram
+    | v445.StaQualityParametersType.CoherenceHistogram
+)
+StaQualityParametersType = v460.StaQualityParametersType | v450.StaQualityParametersType | v445.StaQualityParametersType
+StaQualityType = v460.StaQualityType | v450.StaQualityType | v445.StaQualityType
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
 
-LATEST_VERSION = v450
+LATEST_VERSION = v460
 
 
 def translate_sta_processing_parameters(
@@ -441,8 +450,8 @@ def translate_sta_quality_to_model(
 ) -> LATEST_VERSION.StaQualityType:
     """Translate stack quality to the L1c annotation model."""
     return LATEST_VERSION.StaQualityType(
-        overall_product_quality_index=int(quality.overall_product_quality_index),
-        sta_quality_parameters_list=v450.StaQualityParametersListType(
+        overall_product_quality_index=quality.overall_product_quality_index,
+        sta_quality_parameters_list=LATEST_VERSION.StaQualityParametersListType(
             sta_quality_parameters=[
                 translate_sta_quality_parameters_to_model(params) for params in quality.sta_quality_parameters_list
             ],
@@ -545,6 +554,7 @@ def read_main_annotation_l1c(
         file,
         "l1c",
         [
+            ("v460", v450.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],

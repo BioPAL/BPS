@@ -18,9 +18,10 @@ from bps.transcoder.io import (
 )
 from bps.transcoder.io.v445 import main_annotation_models_l1ab as v445
 from bps.transcoder.io.v450 import main_annotation_models_l1ab as v450
+from bps.transcoder.io.v460 import main_annotation_models_l1ab as v460
 
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
-LATEST_VERSION = v450
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
+LATEST_VERSION = v460
 
 
 def translate_main_annotation_l1ab(
@@ -107,6 +108,7 @@ def read_main_annotation_l1ab(
         file,
         "l1ab",
         [
+            ("v460", v460.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],

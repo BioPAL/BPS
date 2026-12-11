@@ -205,7 +205,7 @@ XSD_AUX_INS = (
     ),
 )
 
-VERSIONS = ["v4.5.0", "v4.4.5"]
+VERSIONS = ["v4.6.0", "v4.5.0", "v4.4.5"]
 XSD_BIO_COMMON_TYPES_ANNOTATIONS = {
     version: XSDInfo(
         xsd_path=ANNOTATION_XSD / version / "bio-common-types.xsd",

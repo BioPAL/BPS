@@ -16,6 +16,8 @@ from bps.transcoder.io.v445 import common as common_v445
 from bps.transcoder.io.v445 import common_annotation_models_l1 as v445
 from bps.transcoder.io.v450 import common as common_v450
 from bps.transcoder.io.v450 import common_annotation_models_l1 as v450
+from bps.transcoder.io.v460 import common as common_v460
+from bps.transcoder.io.v460 import common_annotation_models_l1 as v460
 from bps.transcoder.utils.production_model_utils import (
     translate_global_coverage_id,
     translate_major_cycle_id,
@@ -23,51 +25,75 @@ from bps.transcoder.utils.production_model_utils import (
 )
 from perseo_core.timing import PreciseDateTime
 
-NoiseGainListType = v450.NoiseGainListType | v445.NoiseGainListType
-ProcessingGainListType = v450.ProcessingGainListType | v445.ProcessingGainListType
-SpectrumProcessingParametersType = v450.SpectrumProcessingParametersType | v445.SpectrumProcessingParametersType
-ProcessingParametersType = v450.ProcessingParametersType | v445.ProcessingParametersType
-DcEstimateType = v450.DcEstimateType | v445.DcEstimateType
-DcEstimateListType = v450.DcEstimateListType | v445.DcEstimateListType
-CoordinateConversionType = v450.CoordinateConversionType | v445.CoordinateConversionType
-CoordinateConversionListType = v450.CoordinateConversionListType | v445.CoordinateConversionListType
-SarImageType = v450.SarImageType | v445.SarImageType
-PolarisationListType = v450.PolarisationListType | v445.PolarisationListType
-AcquisitionInformationType = v450.AcquisitionInformationType | v445.AcquisitionInformationType
-TxPulseType = v450.TxPulseType | v445.TxPulseType
-DataFormatType = v450.DataFormatType | v445.DataFormatType
-TxPulseListType = v450.TxPulseListType | v445.TxPulseListType
-InstrumentParametersType = v450.InstrumentParametersType | v445.InstrumentParametersType
-IonosphereCorrectionType = v450.IonosphereCorrectionType | v445.IonosphereCorrectionType
-FmRateEstimatesListType = v450.FmRateEstimatesListType | v445.FmRateEstimatesListType
-DopplerParametersType = v450.DopplerParametersType | v445.DopplerParametersType
-ErrorCountersType = v450.ErrorCountersType | v445.ErrorCountersType
-RawDataStatisticsType = v450.RawDataStatisticsType | v445.RawDataStatisticsType
-RawDataStatisticsListType = v450.RawDataStatisticsListType | v445.RawDataStatisticsListType
-PowerRatioType = v450.PowerRatioType | v445.PowerRatioType
-PowerRatioListType = v450.PowerRatioListType | v445.PowerRatioListType
-RawDataAnalysisType = v450.RawDataAnalysisType | v445.RawDataAnalysisType
-InternalCalibrationSequenceType = v450.InternalCalibrationSequenceType | v445.InternalCalibrationSequenceType
-InternalCalibrationSequenceListType = (
-    v450.InternalCalibrationSequenceListType | v445.InternalCalibrationSequenceListType
+NoiseGainListType = v460.NoiseGainListType | v450.NoiseGainListType | v445.NoiseGainListType
+ProcessingGainListType = v460.ProcessingGainListType | v450.ProcessingGainListType | v445.ProcessingGainListType
+SpectrumProcessingParametersType = (
+    v460.SpectrumProcessingParametersType
+    | v450.SpectrumProcessingParametersType
+    | v445.SpectrumProcessingParametersType
 )
-NoiseSequenceType = v450.NoiseSequenceType | v445.NoiseSequenceType
-NoiseSequenceListType = v450.NoiseSequenceListType | v445.NoiseSequenceListType
-InternalCalibrationType = v450.InternalCalibrationType | v445.InternalCalibrationType
-RfiTmreportType = v450.RfiTmreportType | v445.RfiTmreportType
-RfiTmreportListType = v450.RfiTmreportListType | v445.RfiTmreportListType
-RfiIsolatedFmreportType = v450.RfiIsolatedFmreportType | v445.RfiIsolatedFmreportType
-RfiIsolatedFmreportListType = v450.RfiIsolatedFmreportListType | v445.RfiIsolatedFmreportListType
-RfiPersistentFmreportType = v450.RfiPersistentFmreportType | v445.RfiPersistentFmreportType
-RfiPersistentFmreportListType = v450.RfiPersistentFmreportListType | v445.RfiPersistentFmreportListType
-RfiMitigationType = v450.RfiMitigationType | v445.RfiMitigationType
-RadiometricCalibrationType = v450.RadiometricCalibrationType | v445.RadiometricCalibrationType
-GeometryType = v450.GeometryType | v445.GeometryType
-QualityParametersType = v450.QualityParametersType | v445.QualityParametersType
-QualityType = v450.QualityType | v445.QualityType
-PolarimetricDistortionType = v450.PolarimetricDistortionType | v445.PolarimetricDistortionType
+ProcessingParametersType = v460.ProcessingParametersType | v450.ProcessingParametersType | v445.ProcessingParametersType
+DcEstimateType = v460.DcEstimateType | v450.DcEstimateType | v445.DcEstimateType
+DcEstimateListType = v460.DcEstimateListType | v450.DcEstimateListType | v445.DcEstimateListType
+CoordinateConversionType = v460.CoordinateConversionType | v450.CoordinateConversionType | v445.CoordinateConversionType
+CoordinateConversionListType = (
+    v460.CoordinateConversionListType | v450.CoordinateConversionListType | v445.CoordinateConversionListType
+)
+SarImageType = v460.SarImageType | v450.SarImageType | v445.SarImageType
+PolarisationListType = v460.PolarisationListType | v450.PolarisationListType | v445.PolarisationListType
+AcquisitionInformationType = (
+    v460.AcquisitionInformationType | v450.AcquisitionInformationType | v445.AcquisitionInformationType
+)
+TxPulseType = v460.TxPulseType | v450.TxPulseType | v445.TxPulseType
+DataFormatType = v460.DataFormatType | v450.DataFormatType | v445.DataFormatType
+TxPulseListType = v460.TxPulseListType | v450.TxPulseListType | v445.TxPulseListType
+InstrumentParametersType = v460.InstrumentParametersType | v450.InstrumentParametersType | v445.InstrumentParametersType
+IonosphereCorrectionType = v460.IonosphereCorrectionType | v450.IonosphereCorrectionType | v445.IonosphereCorrectionType
+FmRateEstimatesListType = v460.FmRateEstimatesListType | v450.FmRateEstimatesListType | v445.FmRateEstimatesListType
+DopplerParametersType = v460.DopplerParametersType | v450.DopplerParametersType | v445.DopplerParametersType
+ErrorCountersType = v460.ErrorCountersType | v450.ErrorCountersType | v445.ErrorCountersType
+RawDataStatisticsType = v460.RawDataStatisticsType | v450.RawDataStatisticsType | v445.RawDataStatisticsType
+RawDataStatisticsListType = (
+    v460.RawDataStatisticsListType | v450.RawDataStatisticsListType | v445.RawDataStatisticsListType
+)
+PowerRatioType = v460.PowerRatioType | v450.PowerRatioType | v445.PowerRatioType
+PowerRatioListType = v460.PowerRatioListType | v450.PowerRatioListType | v445.PowerRatioListType
+RawDataAnalysisType = v460.RawDataAnalysisType | v450.RawDataAnalysisType | v445.RawDataAnalysisType
+InternalCalibrationSequenceType = (
+    v460.InternalCalibrationSequenceType | v450.InternalCalibrationSequenceType | v445.InternalCalibrationSequenceType
+)
+InternalCalibrationSequenceListType = (
+    v460.InternalCalibrationSequenceListType
+    | v450.InternalCalibrationSequenceListType
+    | v445.InternalCalibrationSequenceListType
+)
+NoiseSequenceType = v460.NoiseSequenceType | v450.NoiseSequenceType | v445.NoiseSequenceType
+NoiseSequenceListType = v460.NoiseSequenceListType | v450.NoiseSequenceListType | v445.NoiseSequenceListType
+InternalCalibrationType = v460.InternalCalibrationType | v450.InternalCalibrationType | v445.InternalCalibrationType
+RfiTmreportType = v460.RfiTmreportType | v450.RfiTmreportType | v445.RfiTmreportType
+RfiTmreportListType = v460.RfiTmreportListType | v450.RfiTmreportListType | v445.RfiTmreportListType
+RfiIsolatedFmreportType = v460.RfiIsolatedFmreportType | v450.RfiIsolatedFmreportType | v445.RfiIsolatedFmreportType
+RfiIsolatedFmreportListType = (
+    v460.RfiIsolatedFmreportListType | v450.RfiIsolatedFmreportListType | v445.RfiIsolatedFmreportListType
+)
+RfiPersistentFmreportType = (
+    v460.RfiPersistentFmreportType | v450.RfiPersistentFmreportType | v445.RfiPersistentFmreportType
+)
+RfiPersistentFmreportListType = (
+    v460.RfiPersistentFmreportListType | v450.RfiPersistentFmreportListType | v445.RfiPersistentFmreportListType
+)
+RfiMitigationType = v460.RfiMitigationType | v450.RfiMitigationType | v445.RfiMitigationType
+RadiometricCalibrationType = (
+    v460.RadiometricCalibrationType | v450.RadiometricCalibrationType | v445.RadiometricCalibrationType
+)
+GeometryType = v460.GeometryType | v450.GeometryType | v445.GeometryType
+QualityParametersType = v460.QualityParametersType | v450.QualityParametersType | v445.QualityParametersType
+QualityType = v460.QualityType | v450.QualityType | v445.QualityType
+PolarimetricDistortionType = (
+    v460.PolarimetricDistortionType | v450.PolarimetricDistortionType | v445.PolarimetricDistortionType
+)
 
-LATEST_VERSION = v450
+LATEST_VERSION = v460
 
 
 def translate_noise_gain_list(
@@ -633,7 +659,9 @@ def translate_data_format_type_to_model(
 
 
 def _translate_list_time_with_pol(
-    pol_list: list[common_v450.TimeTypeWithPolarisation] | list[common_v445.TimeTypeWithPolarisation],
+    pol_list: list[common_v460.TimeTypeWithPolarisation]
+    | list[common_v450.TimeTypeWithPolarisation]
+    | list[common_v445.TimeTypeWithPolarisation],
 ) -> dict[common.PolarisationType, PreciseDateTime]:
     output = {}
     for item in pol_list:
@@ -649,7 +677,9 @@ def _translate_list_time_with_pol_to_model(
 
 
 def _translate_list_float_with_pol(
-    pol_list: list[common_v450.FloatWithPolarisation] | list[common_v445.FloatWithPolarisation],
+    pol_list: list[common_v460.FloatWithPolarisation]
+    | list[common_v450.FloatWithPolarisation]
+    | list[common_v445.FloatWithPolarisation],
 ) -> dict[common.PolarisationType, float]:
     output = {}
     for item in pol_list:
@@ -667,7 +697,7 @@ def _translate_list_float_with_pol_to_model(
 
 
 def _translate_list_state(
-    states: list[common_v450.StateType] | list[common_v445.StateType],
+    states: list[common_v460.StateType] | list[common_v450.StateType] | list[common_v445.StateType],
 ) -> list[tuple[PreciseDateTime, float]]:
     return [translate_common.translate_state_type(state) for state in states]
 

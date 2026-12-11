@@ -18,11 +18,14 @@ from bps.transcoder.io import (
 )
 from bps.transcoder.io.v445 import main_annotation_models_l2b_fd as v445
 from bps.transcoder.io.v450 import main_annotation_models_l2b_fd as v450
+from bps.transcoder.io.v460 import main_annotation_models_l2b_fd as v460
 
-CompressionOptionsL2B = v450.CompressionOptionsL2B | v445.CompressionOptionsL2B
-ProcessingParametersL2BType = v450.ProcessingParametersL2BType | v445.ProcessingParametersL2BType
-MainAnnotation = v450.MainAnnotation | v445.MainAnnotation
-LATEST_VERSION = v450
+CompressionOptionsL2B = v460.CompressionOptionsL2B | v450.CompressionOptionsL2B | v445.CompressionOptionsL2B
+ProcessingParametersL2BType = (
+    v460.ProcessingParametersL2BType | v450.ProcessingParametersL2BType | v445.ProcessingParametersL2BType
+)
+MainAnnotation = v460.MainAnnotation | v450.MainAnnotation | v445.MainAnnotation
+LATEST_VERSION = v460
 
 
 def translate_compression_options_l2b_fd(
@@ -127,6 +130,7 @@ def read_main_annotation_l2b_fd(
         file,
         "l2b fd",
         [
+            ("v460", v460.MainAnnotation),
             ("v450", v450.MainAnnotation),
             ("v445", v445.MainAnnotation),
         ],

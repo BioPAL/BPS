@@ -37,6 +37,7 @@ from bps.l2a_processor.io.aux_pp2_2a_models.models import (
     FloatWithChannel,
     FloatWithPolarisation,
     FloatWithUnit,
+    ForestHeightAveragingMethodType,
     GeneralType,
     GeodeticReferenceFrameType,
     GroundCancellationTypeAgb,

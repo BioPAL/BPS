@@ -210,6 +210,10 @@ class L2aFHConf:
         SINGLE = "single"
         DUAL = "dual"
 
+    class ForestHeightAveragingMethod(Enum):
+        MEAN = "mean"
+        MEDIAN = "median"
+
     @dataclass
     class CompressionConf:
         """Compression configuration for all FH L2a products: MDS and ADS"""
@@ -241,7 +245,8 @@ class L2aFHConf:
     model_inversion: ModelInversionOptions
     spectral_decorrelation_compensation_flag: bool
     snr_decorrelation_compensation_flag: bool
-    correct_terrain_slopes_flag: bool
+    forest_masking_flag: bool
+    pol_in_sarground_phase_correction_flag: bool
     normalised_height_estimation_range: MinMaxType
     normalised_wavenumber_estimation_range: MinMaxNumType
     ground_to_volume_ratio_range: MinMaxNumType
@@ -249,9 +254,13 @@ class L2aFHConf:
     temporal_decorrelation_ground_to_volume_ratio: float
     residual_decorrelation: float
     product_resolution: float
+    coherence_estimation_resolution_factor: int
     uncertainty_valid_values_limits: MinMaxType
     vertical_wavenumber_valid_values_limits: MinMaxType
+    three_days_pair_vertical_wavenumber_limits: MinMaxType
+    six_days_pair_vertical_wavenumber_limits: MinMaxType
     lower_height_limit: float
+    forest_height_averaging_method: ForestHeightAveragingMethod
     upsampling_factor: int
     compression_options: CompressionConf
 

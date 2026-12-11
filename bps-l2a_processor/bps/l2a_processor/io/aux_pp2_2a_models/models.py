@@ -862,6 +862,15 @@ class CompressionOptionsL2ATfh:
             )
 
 
+class ForestHeightAveragingMethodType(Enum):
+    """
+    forest height averaging method.
+    """
+
+    MEAN = "mean"
+    MEDIAN = "median"
+
+
 @dataclass(kw_only=True)
 class MinMaxNumType:
     class Meta:
@@ -1330,8 +1339,10 @@ class Fhtype:
         True if spectral decorrelation compensation has to be performed, False otherwise.
     snrdecorrelation_compensation_flag
         True if SNR decorrelation compensation has to be performed, False otherwise.
-    correct_terrain_slopes_flag
-        True (Default) if terrain slope correction is to be applied, False otherwise.
+    forest_masking_flag
+        True if forest/non-forest map masking should be performed during L2a products merging, false otherwise.
+    pol_in_sarground_phase_correction_flag
+        True if PolInSAR Ground Phase Correction should be performed, false otherwise.
     normalised_height_estimation_range
         Normalized range of height values from 0 to 1, where the canopy height estimation process has to be
         performed.
@@ -1352,13 +1363,28 @@ class Fhtype:
     product_resolution
         Value to be used as the resolution on ground map and also to perform the covariance averaging in radar
         coordinates. In [m].
+    coherence_estimation_resolution_factor
+        Resolution factor for the coherence estimation: coherence is estimated at
+        productResolution/coherenceEstimationResolutionFactor meters.
     uncertainty_validvalues_limits
         Estimation valid values limits [m], values out of this limits are discarded and set to no data value.
     vertical_wavenumber_validvalues_limits
-        Vertical wavenumber valid values limits [m], values of estimations out of this limits are discarded and set
-        to no data value.
+        Limits [rad/m] of the absolute value of the vertical wavenumber of each single acquisition (not of the
+        differences between acquisitions). Values outside these limits (both excluded) are discarded and set to no
+        data value.
+    three_days_pair_vertical_wavenumber_limits
+        Limits [rad/m] of the absolute value of the difference between the vertical wavenumbers of the two
+        acquisitions of a pair, for the pairs with 3 days of temporal baseline. Pairs outside these limits (both
+        excluded) are not valid candidates for the 3 days coherence selection.
+    six_days_pair_vertical_wavenumber_limits
+        Limits [rad/m] of the absolute value of the difference between the vertical wavenumbers of the two
+        acquisitions of a pair, for the pairs with 6 days of temporal baseline. Pairs outside these limits (both
+        excluded) are not valid candidates for the 6 days coherence selection
     lower_height_limit
         FH estimates lower this limit [m] are discarded and set to no data value. Default 10.0 [m]
+    forest_height_averaging_method
+        Averaging method applied to the estimated forest height, in slant range coordinates. Allowed values: mean,
+        median.
     upsampling_factor
         Upsampling factor to decimate coherence, default value is 2.
     compression_options
@@ -1422,8 +1448,16 @@ class Fhtype:
             "pattern": r"(false)|(true)",
         }
     )
-    correct_terrain_slopes_flag: str = field(
-        metadata={"name": "correctTerrainSlopesFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+    forest_masking_flag: str = field(
+        metadata={"name": "forestMaskingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+    )
+    pol_in_sarground_phase_correction_flag: str = field(
+        metadata={
+            "name": "PolInSARgroundPhaseCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     normalised_height_estimation_range: Fhtype.NormalisedHeightEstimationRange = field(
         metadata={
@@ -1474,6 +1508,13 @@ class Fhtype:
             "namespace": "",
         },
     )
+    coherence_estimation_resolution_factor: int = field(
+        metadata={
+            "name": "coherenceEstimationResolutionFactor",
+            "type": "Element",
+            "namespace": "",
+        },
+    )
     uncertainty_validvalues_limits: MinMaxTypeWithUnit = field(
         metadata={
             "name": "uncertaintyValidvaluesLimits",
@@ -1488,9 +1529,30 @@ class Fhtype:
             "namespace": "",
         },
     )
+    three_days_pair_vertical_wavenumber_limits: MinMaxTypeWithUnit = field(
+        metadata={
+            "name": "threeDaysPairVerticalWavenumberLimits",
+            "type": "Element",
+            "namespace": "",
+        },
+    )
+    six_days_pair_vertical_wavenumber_limits: MinMaxTypeWithUnit = field(
+        metadata={
+            "name": "sixDaysPairVerticalWavenumberLimits",
+            "type": "Element",
+            "namespace": "",
+        },
+    )
     lower_height_limit: FloatWithUnit = field(
         metadata={
             "name": "lowerHeightLimit",
+            "type": "Element",
+            "namespace": "",
+        },
+    )
+    forest_height_averaging_method: ForestHeightAveragingMethodType = field(
+        metadata={
+            "name": "forestHeightAveragingMethod",
             "type": "Element",
             "namespace": "",
         },

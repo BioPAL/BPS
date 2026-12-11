@@ -50,7 +50,10 @@ from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
     BIOMASSL2aProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 from perseo_core.timing import PreciseDateTime
@@ -248,7 +251,7 @@ class TOMO_FH:
 
         # BIOPAL CODE HERE:
         (
-            forest_height,
+            forest_height_tomo,
             _,
             rg_vec_subs,
             az_vec_subs,
@@ -268,7 +271,7 @@ class TOMO_FH:
             conf_tomo_fh_est_obj,
         )
         # BioPal works transposed
-        forest_height = forest_height.T
+        forest_height_tomo = forest_height_tomo.T
 
         # This is from BPS:
         terrain_slope_rad = np.deg2rad(
@@ -301,9 +304,10 @@ class TOMO_FH:
                 scs_axis_sr_s[rg_vec_subs],
             )[0]  # function works with lists
 
-        inc_angle_terrain_corrected_rad = incidence_angle_rad - terrain_slope_rad
-
-        forest_height = forest_height * (1 - np.tan(terrain_slope_rad) / np.tan(inc_angle_terrain_corrected_rad))
+        # inc_angle_terrain_corrected_rad = incidence_angle_rad - terrain_slope_rad
+        # forest_height = forest_height * (1 - np.tan(terrain_slope_rad) / np.tan(inc_angle_terrain_corrected_rad))
+        k = 1 - np.tan(terrain_slope_rad) / np.tan(incidence_angle_rad)
+        forest_height = forest_height_tomo * k  # Hf
 
         forest_height_quality = evaluate_estimation_quality_matrix(forest_height.shape)
         ################## BIOPAL CODE HERE (END) ##################
@@ -349,6 +353,7 @@ class TOMO_FH:
             dem_for_lut,
             latitude_deg_for_lut,
             longitude_deg_for_lut,
+            _height_above_dem_m,
         ) = geocoding_update_dem_coordinates(
             self.stack_lut_list[self.primary_image_index]["height"],
             self.stack_lut_list[self.primary_image_index]["latitude"],
@@ -359,13 +364,14 @@ class TOMO_FH:
             self.scs_axes_dict["scs_axis_sr_s"][rg_vec_subs],  # sub
             self.scs_axes_dict["scs_axis_az_mjd"][az_vec_subs],  # sub
             self.stack_products_list[self.primary_image_index].general_sar_orbit[0],  # SV
-            forest_height,
+            forest_height_tomo,
             np.deg2rad(dgg_latitude_axis_deg),
             np.deg2rad(dgg_longitude_axis_deg),
         )
 
         bps_logger.info("Geocoding tomo forest height and quality:")
         # Pass both foresth height and quality in a list, in order to compute it faster in a single Delaunay call
+        # Geocoding height_above_dem_m which is the estimated forest height in P1 position (forest_height is in P0)
         geocoded_list = geocoding(
             [forest_height, forest_height_quality],
             delaunay,
@@ -692,7 +698,11 @@ class TOMO_FH:
         )
 
         # main_ads_input_information
-        polarisation_list = [common.PolarisationType.HH, common.PolarisationType.VH, common.PolarisationType.VV]
+        polarisation_list = [
+            common.PolarisationType.HH,
+            common.PolarisationType.VH,
+            common.PolarisationType.VV,
+        ]
 
         acquisition_list = []
         overall_product_quality_indices = []
@@ -1569,11 +1579,23 @@ def SKPD_processing(Cov_MPMB, opt_str):
     out_str.ax = ax
     out_str.bx = bx
 
-    out_str.Ra = [ax[0] * Ro[0] + (1 - ax[0]) * Ro[1], ax[-1] * Ro[0] + (1 - ax[-1]) * Ro[1]]
-    out_str.Rb = [bx[0] * Ro[0] + (1 - bx[0]) * Ro[1], bx[-1] * Ro[0] + (1 - bx[-1]) * Ro[1]]
+    out_str.Ra = [
+        ax[0] * Ro[0] + (1 - ax[0]) * Ro[1],
+        ax[-1] * Ro[0] + (1 - ax[-1]) * Ro[1],
+    ]
+    out_str.Rb = [
+        bx[0] * Ro[0] + (1 - bx[0]) * Ro[1],
+        bx[-1] * Ro[0] + (1 - bx[-1]) * Ro[1],
+    ]
 
-    out_str.Ca = [-(1 - ax[0]) * Co[0] + ax[0] * Co[1], -(1 - ax[-1]) * Co[0] + ax[-1] * Co[1]]
-    out_str.Cb = [(1 - bx[0]) * Co[0] - bx[0] * Co[1], (1 - bx[-1]) * Co[0] - bx[-1] * Co[1]]
+    out_str.Ca = [
+        -(1 - ax[0]) * Co[0] + ax[0] * Co[1],
+        -(1 - ax[-1]) * Co[0] + ax[-1] * Co[1],
+    ]
+    out_str.Cb = [
+        (1 - bx[0]) * Co[0] - bx[0] * Co[1],
+        (1 - bx[-1]) * Co[0] - bx[-1] * Co[1],
+    ]
 
     out_str.full_rank_Ra = [
         np.linalg.cond(out_str.Ra[0]) < np.linalg.cond(out_str.Ra[1]),

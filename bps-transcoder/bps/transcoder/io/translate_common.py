@@ -16,104 +16,147 @@ from arepytools.timing.precisedatetime import PreciseDateTime
 from bps.common.io import common
 from bps.transcoder.io.v445 import common as v445
 from bps.transcoder.io.v450 import common as v450
+from bps.transcoder.io.v460 import common as v460
 from xsdata.models.datatype import XmlDateTime
 
-MinMaxType = v450.MinMaxType | v445.MinMaxType
-MinMaxTypeWithUnit = v450.MinMaxTypeWithUnit | v445.MinMaxTypeWithUnit
-ProcessingModeType = v450.ProcessingModeType | v445.ProcessingModeType
-OrbitAttitudeSourceType = v450.OrbitAttitudeSourceType | v445.OrbitAttitudeSourceType
-RfiMaskType = v450.RfiMaskType | v445.RfiMaskType
-RfiMitigationMethodType = v450.RfiMitigationMethodType | v445.RfiMitigationMethodType
-ChannelType = v450.ChannelType | v445.ChannelType
-ChannelImbalanceList = v450.ChannelImbalanceList | v445.ChannelImbalanceList
-CrossTalkList = v450.CrossTalkList | v445.CrossTalkList
-CoregistrationMethodType = v450.CoregistrationMethodType | v445.CoregistrationMethodType
+MinMaxType = v460.MinMaxType | v450.MinMaxType | v445.MinMaxType
+MinMaxTypeWithUnit = v460.MinMaxTypeWithUnit | v450.MinMaxTypeWithUnit | v445.MinMaxTypeWithUnit
+ProcessingModeType = v460.ProcessingModeType | v450.ProcessingModeType | v445.ProcessingModeType
+OrbitAttitudeSourceType = v460.OrbitAttitudeSourceType | v450.OrbitAttitudeSourceType | v445.OrbitAttitudeSourceType
+RfiMaskType = v460.RfiMaskType | v450.RfiMaskType | v445.RfiMaskType
+RfiMitigationMethodType = v460.RfiMitigationMethodType | v450.RfiMitigationMethodType | v445.RfiMitigationMethodType
+ChannelType = v460.ChannelType | v450.ChannelType | v445.ChannelType
+ChannelImbalanceList = v460.ChannelImbalanceList | v450.ChannelImbalanceList | v445.ChannelImbalanceList
+CrossTalkList = v460.CrossTalkList | v450.CrossTalkList | v445.CrossTalkList
+CoregistrationMethodType = v460.CoregistrationMethodType | v450.CoregistrationMethodType | v445.CoregistrationMethodType
 SkpPhaseCalibrationPostprocessingType = (
-    v450.SkpPhaseCalibrationPostprocessingType | v445.SkpPhaseCalibrationPostprocessingType
+    v460.SkpPhaseCalibrationPostprocessingType
+    | v450.SkpPhaseCalibrationPostprocessingType
+    | v445.SkpPhaseCalibrationPostprocessingType
 )
-PrimaryImageSelectionMethodType = v450.PrimaryImageSelectionMethodType | v445.PrimaryImageSelectionMethodType
+PrimaryImageSelectionMethodType = (
+    v460.PrimaryImageSelectionMethodType | v450.PrimaryImageSelectionMethodType | v445.PrimaryImageSelectionMethodType
+)
 PrimaryImageSelectionInformationType = (
-    v450.PrimaryImageSelectionInformationType | v445.PrimaryImageSelectionInformationType
+    v460.PrimaryImageSelectionInformationType
+    | v450.PrimaryImageSelectionInformationType
+    | v445.PrimaryImageSelectionInformationType
 )
-PolarisationCombinationMethodType = v450.PolarisationCombinationMethodType | v445.PolarisationCombinationMethodType
-LayerListType = v450.LayerListType | v445.LayerListType
-LayerType = v450.LayerType | v445.LayerType
-HeightModelType = v450.HeightModelType | v445.HeightModelType
-HeightModelBaseType = v450.HeightModelBaseType | v445.HeightModelBaseType
-InternalCalibrationSourceType = v450.InternalCalibrationSourceType | v445.InternalCalibrationSourceType
-SlantRangePolynomialType = v450.SlantRangePolynomialType | v445.SlantRangePolynomialType
-TimeTypeWithPolarisation = v450.TimeTypeWithPolarisation | v445.TimeTypeWithPolarisation
-DataFormatModeType = v450.DataFormatModeType | v445.DataFormatModeType
-StateType = v450.StateType | v445.StateType
-ProductCompositionType = v450.ProductCompositionType | v445.ProductCompositionType
-OrbitPassType = v450.OrbitPassType | v445.OrbitPassType
-SensorModeType = v450.SensorModeType | v445.SensorModeType
-MissionPhaseIdtype = v450.MissionPhaseIdtype | v445.MissionPhaseIdtype
-ProductType = v450.ProductType | v445.ProductType
-SwathType = v450.SwathType | v445.SwathType
-MissionType = v450.MissionType | v445.MissionType
-PixelQuantityType = v450.PixelQuantityType | v445.PixelQuantityType
-PixelTypeType = v450.PixelTypeType | v445.PixelTypeType
-FloatWithUnit = v450.FloatWithUnit | v445.FloatWithUnit
-UomType = v450.UomType | v445.UomType
-FloatArrayWithUnits = v450.FloatArrayWithUnits | v445.FloatArrayWithUnits
-FloatArray = v450.FloatArray | v445.FloatArray
-DoubleArray = v450.DoubleArray | v445.DoubleArray
-IntArray = v450.IntArray | v445.IntArray
-DoubleArrayWithUnits = v450.DoubleArrayWithUnits | v445.DoubleArrayWithUnits
-Complex = v450.Complex | v445.Complex
-InterferometricPairType = v450.InterferometricPairType | v445.InterferometricPairType
-InterferometricPairListType = v450.InterferometricPairListType | v445.InterferometricPairListType
-ProjectionType = v450.ProjectionType | v445.ProjectionType
-GeodeticReferenceFrameType = v450.GeodeticReferenceFrameType | v445.GeodeticReferenceFrameType
-DatumType = v450.DatumType | v445.DatumType
-PixelRepresentationType = v450.PixelRepresentationType | v445.PixelRepresentationType
-ChannelType = v450.ChannelType | v445.ChannelType
-ChannelImbalanceList = v450.ChannelImbalanceList | v445.ChannelImbalanceList
-CrossTalkList = v450.CrossTalkList | v445.CrossTalkList
-CoregistrationMethodType = v450.CoregistrationMethodType | v445.CoregistrationMethodType
+PolarisationCombinationMethodType = (
+    v460.PolarisationCombinationMethodType
+    | v450.PolarisationCombinationMethodType
+    | v445.PolarisationCombinationMethodType
+)
+LayerListType = v460.LayerListType | v450.LayerListType | v445.LayerListType
+LayerType = v460.LayerType | v450.LayerType | v445.LayerType
+HeightModelType = v460.HeightModelType | v450.HeightModelType | v445.HeightModelType
+HeightModelBaseType = v460.HeightModelBaseType | v450.HeightModelBaseType | v445.HeightModelBaseType
+InternalCalibrationSourceType = (
+    v460.InternalCalibrationSourceType | v450.InternalCalibrationSourceType | v445.InternalCalibrationSourceType
+)
+SlantRangePolynomialType = v460.SlantRangePolynomialType | v450.SlantRangePolynomialType | v445.SlantRangePolynomialType
+TimeTypeWithPolarisation = v460.TimeTypeWithPolarisation | v450.TimeTypeWithPolarisation | v445.TimeTypeWithPolarisation
+DataFormatModeType = v460.DataFormatModeType | v450.DataFormatModeType | v445.DataFormatModeType
+StateType = v460.StateType | v450.StateType | v445.StateType
+ProductCompositionType = v460.ProductCompositionType | v450.ProductCompositionType | v445.ProductCompositionType
+OrbitPassType = v460.OrbitPassType | v450.OrbitPassType | v445.OrbitPassType
+SensorModeType = v460.SensorModeType | v450.SensorModeType | v445.SensorModeType
+MissionPhaseIdtype = v460.MissionPhaseIdtype | v450.MissionPhaseIdtype | v445.MissionPhaseIdtype
+ProductType = v460.ProductType | v450.ProductType | v445.ProductType
+SwathType = v460.SwathType | v450.SwathType | v445.SwathType
+MissionType = v460.MissionType | v450.MissionType | v445.MissionType
+PixelQuantityType = v460.PixelQuantityType | v450.PixelQuantityType | v445.PixelQuantityType
+PixelTypeType = v460.PixelTypeType | v450.PixelTypeType | v445.PixelTypeType
+FloatWithUnit = v460.FloatWithUnit | v450.FloatWithUnit | v445.FloatWithUnit
+UomType = v460.UomType | v450.UomType | v445.UomType
+FloatArrayWithUnits = v460.FloatArrayWithUnits | v450.FloatArrayWithUnits | v445.FloatArrayWithUnits
+FloatArray = v460.FloatArray | v450.FloatArray | v445.FloatArray
+DoubleArray = v460.DoubleArray | v450.DoubleArray | v445.DoubleArray
+IntArray = v460.IntArray | v450.IntArray | v445.IntArray
+DoubleArrayWithUnits = v460.DoubleArrayWithUnits | v450.DoubleArrayWithUnits | v445.DoubleArrayWithUnits
+Complex = v460.Complex | v450.Complex | v445.Complex
+InterferometricPairType = v460.InterferometricPairType | v450.InterferometricPairType | v445.InterferometricPairType
+InterferometricPairListType = (
+    v460.InterferometricPairListType | v450.InterferometricPairListType | v445.InterferometricPairListType
+)
+ProjectionType = v460.ProjectionType | v450.ProjectionType | v445.ProjectionType
+GeodeticReferenceFrameType = (
+    v460.GeodeticReferenceFrameType | v450.GeodeticReferenceFrameType | v445.GeodeticReferenceFrameType
+)
+DatumType = v460.DatumType | v450.DatumType | v445.DatumType
+PixelRepresentationType = v460.PixelRepresentationType | v450.PixelRepresentationType | v445.PixelRepresentationType
+ChannelType = v460.ChannelType | v450.ChannelType | v445.ChannelType
+ChannelImbalanceList = v460.ChannelImbalanceList | v450.ChannelImbalanceList | v445.ChannelImbalanceList
+CrossTalkList = v460.CrossTalkList | v450.CrossTalkList | v445.CrossTalkList
+CoregistrationMethodType = v460.CoregistrationMethodType | v450.CoregistrationMethodType | v445.CoregistrationMethodType
 SkpPhaseCalibrationPostprocessingType = (
-    v450.SkpPhaseCalibrationPostprocessingType | v445.SkpPhaseCalibrationPostprocessingType
+    v460.SkpPhaseCalibrationPostprocessingType
+    | v450.SkpPhaseCalibrationPostprocessingType
+    | v445.SkpPhaseCalibrationPostprocessingType
 )
-PrimaryImageSelectionMethodType = v450.PrimaryImageSelectionMethodType | v445.PrimaryImageSelectionMethodType
+PrimaryImageSelectionMethodType = (
+    v460.PrimaryImageSelectionMethodType | v450.PrimaryImageSelectionMethodType | v445.PrimaryImageSelectionMethodType
+)
 PrimaryImageSelectionInformationType = (
-    v450.PrimaryImageSelectionInformationType | v445.PrimaryImageSelectionInformationType
+    v460.PrimaryImageSelectionInformationType
+    | v450.PrimaryImageSelectionInformationType
+    | v445.PrimaryImageSelectionInformationType
 )
-PolarisationCombinationMethodType = v450.PolarisationCombinationMethodType | v445.PolarisationCombinationMethodType
-LayerListType = v450.LayerListType | v445.LayerListType
-LayerType = v450.LayerType | v445.LayerType
-HeightModelType = v450.HeightModelType | v445.HeightModelType
-HeightModelBaseType = v450.HeightModelBaseType | v445.HeightModelBaseType
-InternalCalibrationSourceType = v450.InternalCalibrationSourceType | v445.InternalCalibrationSourceType
-SlantRangePolynomialType = v450.SlantRangePolynomialType | v445.SlantRangePolynomialType
-TimeTypeWithPolarisation = v450.TimeTypeWithPolarisation | v445.TimeTypeWithPolarisation
-DataFormatModeType = v450.DataFormatModeType | v445.DataFormatModeType
-StateType = v450.StateType | v445.StateType
-ProductCompositionType = v450.ProductCompositionType | v445.ProductCompositionType
-OrbitPassType = v450.OrbitPassType | v445.OrbitPassType
-SensorModeType = v450.SensorModeType | v445.SensorModeType
-MissionPhaseIdtype = v450.MissionPhaseIdtype | v445.MissionPhaseIdtype
-ProductType = v450.ProductType | v445.ProductType
-SwathType = v450.SwathType | v445.SwathType
-MissionType = v450.MissionType | v445.MissionType
-PixelQuantityType = v450.PixelQuantityType | v445.PixelQuantityType
-PixelTypeType = v450.PixelTypeType | v445.PixelTypeType
-DoubleWithUnit = v450.DoubleWithUnit | v445.DoubleWithUnit
-RfiMaskGenerationMethodType = v450.RfiMaskGenerationMethodType | v445.RfiMaskGenerationMethodType
-RfiFmmitigationMethodType = v450.RfiFmmitigationMethodType | v445.RfiFmmitigationMethodType
-RangeCompressionMethodType = v450.RangeCompressionMethodType | v445.RangeCompressionMethodType
-RangeReferenceFunctionType = v450.RangeReferenceFunctionType | v445.RangeReferenceFunctionType
-DcMethodType = v450.DcMethodType | v445.DcMethodType
-WeightingWindowType = v450.WeightingWindowType | v445.WeightingWindowType
-BistaticDelayCorrectionMethodType = v450.BistaticDelayCorrectionMethodType | v445.BistaticDelayCorrectionMethodType
-PolarisationType = v450.PolarisationType | v445.PolarisationType
-FloatWithPolarisation = v450.FloatWithPolarisation | v445.FloatWithPolarisation
+PolarisationCombinationMethodType = (
+    v460.PolarisationCombinationMethodType
+    | v450.PolarisationCombinationMethodType
+    | v445.PolarisationCombinationMethodType
+)
+LayerListType = v460.LayerListType | v450.LayerListType | v445.LayerListType
+LayerType = v460.LayerType | v450.LayerType | v445.LayerType
+HeightModelType = v460.HeightModelType | v450.HeightModelType | v445.HeightModelType
+HeightModelBaseType = v460.HeightModelBaseType | v450.HeightModelBaseType | v445.HeightModelBaseType
+InternalCalibrationSourceType = (
+    v460.InternalCalibrationSourceType | v450.InternalCalibrationSourceType | v445.InternalCalibrationSourceType
+)
+SlantRangePolynomialType = v460.SlantRangePolynomialType | v450.SlantRangePolynomialType | v445.SlantRangePolynomialType
+TimeTypeWithPolarisation = v460.TimeTypeWithPolarisation | v450.TimeTypeWithPolarisation | v445.TimeTypeWithPolarisation
+DataFormatModeType = v460.DataFormatModeType | v450.DataFormatModeType | v445.DataFormatModeType
+StateType = v460.StateType | v450.StateType | v445.StateType
+ProductCompositionType = v460.ProductCompositionType | v450.ProductCompositionType | v445.ProductCompositionType
+OrbitPassType = v460.OrbitPassType | v450.OrbitPassType | v445.OrbitPassType
+SensorModeType = v460.SensorModeType | v450.SensorModeType | v445.SensorModeType
+MissionPhaseIdtype = v460.MissionPhaseIdtype | v450.MissionPhaseIdtype | v445.MissionPhaseIdtype
+ProductType = v460.ProductType | v450.ProductType | v445.ProductType
+SwathType = v460.SwathType | v450.SwathType | v445.SwathType
+MissionType = v460.MissionType | v450.MissionType | v445.MissionType
+PixelQuantityType = v460.PixelQuantityType | v450.PixelQuantityType | v445.PixelQuantityType
+PixelTypeType = v460.PixelTypeType | v450.PixelTypeType | v445.PixelTypeType
+DoubleWithUnit = v460.DoubleWithUnit | v450.DoubleWithUnit | v445.DoubleWithUnit
+RfiMaskGenerationMethodType = (
+    v460.RfiMaskGenerationMethodType | v450.RfiMaskGenerationMethodType | v445.RfiMaskGenerationMethodType
+)
+RfiFmmitigationMethodType = (
+    v460.RfiFmmitigationMethodType | v450.RfiFmmitigationMethodType | v445.RfiFmmitigationMethodType
+)
+RangeCompressionMethodType = (
+    v460.RangeCompressionMethodType | v450.RangeCompressionMethodType | v445.RangeCompressionMethodType
+)
+RangeReferenceFunctionType = (
+    v460.RangeReferenceFunctionType | v450.RangeReferenceFunctionType | v445.RangeReferenceFunctionType
+)
+DcMethodType = v460.DcMethodType | v450.DcMethodType | v445.DcMethodType
+WeightingWindowType = v460.WeightingWindowType | v450.WeightingWindowType | v445.WeightingWindowType
+BistaticDelayCorrectionMethodType = (
+    v460.BistaticDelayCorrectionMethodType
+    | v450.BistaticDelayCorrectionMethodType
+    | v445.BistaticDelayCorrectionMethodType
+)
+PolarisationType = v460.PolarisationType | v450.PolarisationType | v445.PolarisationType
+FloatWithPolarisation = v460.FloatWithPolarisation | v450.FloatWithPolarisation | v445.FloatWithPolarisation
 IonosphereHeightEstimationMethodType = (
-    v450.IonosphereHeightEstimationMethodType | v445.IonosphereHeightEstimationMethodType
+    v460.IonosphereHeightEstimationMethodType
+    | v450.IonosphereHeightEstimationMethodType
+    | v445.IonosphereHeightEstimationMethodType
 )
-AutofocusMethodType = v450.AutofocusMethodType | v445.AutofocusMethodType
+AutofocusMethodType = v460.AutofocusMethodType | v450.AutofocusMethodType | v445.AutofocusMethodType
 
-LATEST_VERSION = v450
+LATEST_VERSION = v460
 
 
 def translate_min_max_type(values: MinMaxType) -> common.MinMaxType:
