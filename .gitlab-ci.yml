@@ -359,7 +359,7 @@ bps-task-tables:
     - python -m pip install -e ./bps-stack_processor -e ./bps-stack_cal_processor -e ./bps-stack_coreg_processor -e ./bps-stack_pre_processor
     - python -m pip install -e ./bps-l2a_processor -e ./bps-l2b_fd_processor -e ./bps-l2b_fh_processor -e ./bps-l2b_agb_processor
     - python -m pip install -r test/requirements.txt
-    - python -c "import os; f='test/integration/config/linux.toml'; content=open(f).read().replace('\${DATASET_PATH_LNX}', os.environ['DATASET_PATH_LNX']); open(f,'w').write(content)"
+    - python -c "import os; f='test/integration/config/linux.toml'; content=open(f).read().replace('\${CI_DATA_ROOT}', os.environ['CI_DATA_ROOT']); open(f,'w').write(content)"
     - python -m arepyextras.test --config test/integration/config/linux.toml test run ${INTEGRATION_TEST}
 
 base_rocky8_py314:
@@ -483,7 +483,7 @@ stack_win10_py314:
     - conda install --strict-channel-priority bps-l1_framing_processor bps-l1_processor bps-stack_processor bps-l2a_processor bps-l2b_fd_processor bps-l2b_fh_processor bps-l2b_agb_processor
     - conda list
     - python -m pip install -r test/requirements.txt
-    - python -c "import os; f='test/integration/config/linux.toml'; content=open(f).read().replace('\${DATASET_PATH_LNX}', os.environ['DATASET_PATH_LNX']); open(f,'w').write(content)"
+    - python -c "import os; f='test/integration/config/linux.toml'; content=open(f).read().replace('\${CI_DATA_ROOT}', os.environ['CI_DATA_ROOT']); open(f,'w').write(content)"
     - python -m arepyextras.test --config test/integration/config/linux.toml test run test/integration/suite/base
     - python -m arepyextras.test --config test/integration/config/linux.toml test run test/integration/suite/stack/basic/bps-stack-normal.py:test_bps_sta_002_tom_reduced_data_nominal
   needs:

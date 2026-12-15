@@ -1,5 +1,5 @@
 [data]
-url = "file://${DATASET_PATH_LNX}1.33"
+url = "file://${CI_DATA_ROOT}/ci-data-bps/bps_ci_testdataset-v1.33"
 
 [env.variables]
 OMP_NUM_THREADS = {}
