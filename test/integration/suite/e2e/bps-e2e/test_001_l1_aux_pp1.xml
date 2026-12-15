@@ -1,0 +1,366 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<auxiliaryL1ProcessingParameters xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../support/bio-aux-pp1.xsd" schemaVersion="3.7.0">
+  <l1ProductList count="1">
+    <l1Product>
+      <productID>SM_DGM__1S</productID>
+      <general>
+        <heightModel version="COP-DEM_GLO-90-DGED-2021_1 EGM2008-2.5">Copernicus DEM</heightModel>
+        <heightModelFallbackFlag>true</heightModelFallbackFlag>
+        <heightModelMargin units="deg">2</heightModelMargin>
+        <parcProcessing>
+          <parcROISamples>256</parcROISamples>
+          <parcROILines>256</parcROILines>
+        </parcProcessing>
+        <dualPolarisationProcessingFlag>false</dualPolarisationProcessingFlag>
+      </general>
+      <l0ProductImport>
+        <blockSize>30</blockSize>
+        <maxISPGap>0</maxISPGap>
+        <rawMeanExpected>999</rawMeanExpected>
+        <rawMeanThreshold>999</rawMeanThreshold>
+        <rawStdExpected>999</rawStdExpected>
+        <rawStdThreshold>999</rawStdThreshold>
+        <internalCalibrationEstimationFlag>true</internalCalibrationEstimationFlag>
+      </l0ProductImport>
+      <rawDataCorrection>
+        <rawDataCorrectionFlag>true</rawDataCorrectionFlag>
+        <biasCorrectionFlag>true</biasCorrectionFlag>
+        <gainImbalanceCorrectionFlag>false</gainImbalanceCorrectionFlag>
+        <nonOrthogonalityCorrectionFlag>false</nonOrthogonalityCorrectionFlag>
+      </rawDataCorrection>
+      <rfiMitigation>
+        <rfiDetectionFlag>false</rfiDetectionFlag>
+        <rfiMitigationMode>Disabled</rfiMitigationMode>
+        <rfiActivationMaskThreshold>0.25</rfiActivationMaskThreshold>
+        <rfiMitigationMethod>Time and Frequency</rfiMitigationMethod>
+        <rfiMask>Single</rfiMask>
+        <rfiMaskGenerationMethod>OR</rfiMaskGenerationMethod>
+        <rfiTMProcessingParameters>
+          <blockLines>256</blockLines>
+          <medianFilterLength>5</medianFilterLength>
+          <boxSamples>19</boxSamples>
+          <boxLines>19</boxLines>
+          <percentileThreshold>0.99</percentileThreshold>
+          <morphologicalOpenOperatorSamples>1</morphologicalOpenOperatorSamples>
+          <morphologicalOpenOperatorLines>3</morphologicalOpenOperatorLines>
+          <morphologicalCloseOperatorSamples>1</morphologicalCloseOperatorSamples>
+          <morphologicalCloseOperatorLines>9</morphologicalCloseOperatorLines>
+          <maxRFITMPercentage>0.5</maxRFITMPercentage>
+        </rfiTMProcessingParameters>
+        <rfiFMProcessingParameters>
+          <blockLines>512</blockLines>
+          <blockOverlap>0</blockOverlap>
+          <persistentRFIThreshold>2</persistentRFIThreshold>
+          <isolatedRFIThreshold>4</isolatedRFIThreshold>
+          <isolatedRFIPSDStdThreshold>7</isolatedRFIPSDStdThreshold>
+          <maxRFIFMPercentage>0.5</maxRFIFMPercentage>
+          <periodgramSize>128</periodgramSize>
+          <enablePowerLossCompensation>true</enablePowerLossCompensation>
+          <powerLossThreshold>0.25</powerLossThreshold>
+          <chirpSource>Nominal</chirpSource>
+          <mitigationMethod>NOTCH_FILTER</mitigationMethod>
+        </rfiFMProcessingParameters>
+      </rfiMitigation>
+      <internalCalibrationCorrection>
+        <internalCalibrationCorrectionFlag>true</internalCalibrationCorrectionFlag>
+        <driftCorrectionFlag>true</driftCorrectionFlag>
+        <delayCorrectionFlag>true</delayCorrectionFlag>
+        <channelImbalanceCorrectionFlag>true</channelImbalanceCorrectionFlag>
+        <internalCalibrationSource>Extracted</internalCalibrationSource>
+        <maxDriftAmplitudeStdFraction>999</maxDriftAmplitudeStdFraction>
+        <maxDriftPhaseStdFraction>999</maxDriftPhaseStdFraction>
+        <maxDriftAmplitudeError>999</maxDriftAmplitudeError>
+        <maxDriftPhaseError units="rad">3.14</maxDriftPhaseError>
+        <maxInvalidDriftFraction>1.0</maxInvalidDriftFraction>
+      </internalCalibrationCorrection>
+      <rangeCompression>
+        <rangeReferenceFunctionSource>Replica</rangeReferenceFunctionSource>
+        <rangeCompressionMethod>Inverse Filter</rangeCompressionMethod>
+        <extendedSwathProcessingFlag>false</extendedSwathProcessingFlag>
+        <rangeProcessingParametersList count="3">
+          <processingParameters>
+            <swath>S1</swath>
+            <timeBias units="s">0</timeBias>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.9055</windowCoefficient>
+            <processingBandwidth units="Hz">6000000</processingBandwidth>
+          </processingParameters>
+          <processingParameters>
+            <swath>S2</swath>
+            <timeBias units="s">0</timeBias>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.8555</windowCoefficient>
+            <processingBandwidth units="Hz">6000000</processingBandwidth>
+          </processingParameters>
+          <processingParameters>
+            <swath>S3</swath>
+            <timeBias units="s">0</timeBias>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.8555</windowCoefficient>
+            <processingBandwidth units="Hz">6000000</processingBandwidth>
+          </processingParameters>
+        </rangeProcessingParametersList>
+      </rangeCompression>
+      <dopplerEstimation>
+        <dcMethod>Geometry</dcMethod>
+        <dcValue units="Hz">0</dcValue>
+        <blockSamples>128</blockSamples>
+        <blockLines>65536</blockLines>
+        <polynomialUpdateRate units="s">1</polynomialUpdateRate>
+        <dcRMSErrorThreshold units="Hz">999</dcRMSErrorThreshold>
+      </dopplerEstimation>
+      <antennaPatternCorrection>
+        <antennaPatternCorrection1Flag>true</antennaPatternCorrection1Flag>
+        <antennaPatternCorrection2Flag>true</antennaPatternCorrection2Flag>
+        <antennaCrossTalkCorrectionFlag>false</antennaCrossTalkCorrectionFlag>
+        <elevationMispointingBias units="deg">0</elevationMispointingBias>
+        <azimuthMispointingBias units="deg">0</azimuthMispointingBias>
+      </antennaPatternCorrection>
+      <azimuthCompression>
+        <blockSamples>256</blockSamples>
+        <blockLines>16700</blockLines>
+        <blockOverlapSamples>46</blockOverlapSamples>
+        <blockOverlapLines>4300</blockOverlapLines>
+        <azimuthProcessingParametersList count="3">
+          <processingParameters>
+            <swath>S1</swath>
+            <timeBias units="s">0</timeBias>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.7735</windowCoefficient>
+            <processingBandwidth units="Hz">849</processingBandwidth>
+          </processingParameters>
+          <processingParameters>
+            <swath>S2</swath>
+            <timeBias units="s">0</timeBias>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.7778</windowCoefficient>
+            <processingBandwidth units="Hz">849</processingBandwidth>
+          </processingParameters>
+          <processingParameters>
+            <swath>S3</swath>
+            <timeBias units="s">0</timeBias>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.7778</windowCoefficient>
+            <processingBandwidth units="Hz">849</processingBandwidth>
+          </processingParameters>
+        </azimuthProcessingParametersList>
+        <bistaticDelayCorrectionFlag>true</bistaticDelayCorrectionFlag>
+        <bistaticDelayCorrectionMethod>Full</bistaticDelayCorrectionMethod>
+        <azimuthResamplingFlag>true</azimuthResamplingFlag>
+        <azimuthResamplingFrequency units="Hz">1018.80</azimuthResamplingFrequency>
+        <azimuthFocusingMarginsRemovalFlag>true</azimuthFocusingMarginsRemovalFlag>
+        <azimuthCoregistrationFlag>true</azimuthCoregistrationFlag>
+        <filterType>SINC</filterType>
+        <filterBandwidth units="Hz">1018.80</filterBandwidth>
+        <filterLength>61</filterLength>
+        <numberOfFilters>500</numberOfFilters>
+      </azimuthCompression>
+      <radiometricCalibration>
+        <rangeSpreadingLossCompensationFlag>true</rangeSpreadingLossCompensationFlag>
+        <referenceRange units="m">800000</referenceRange>
+        <processingGainList count="4">
+          <processingGain polarisation="HH">1.0</processingGain>
+          <processingGain polarisation="HV">1.0</processingGain>
+          <processingGain polarisation="VH">1.0</processingGain>
+          <processingGain polarisation="VV">1.0</processingGain>
+        </processingGainList>
+        <absoluteCalibrationConstantList count="4">
+          <absoluteCalibrationConstant polarisation="HH">0.11994165248152953</absoluteCalibrationConstant>
+          <absoluteCalibrationConstant polarisation="HV">0.11994165248152953</absoluteCalibrationConstant>
+          <absoluteCalibrationConstant polarisation="VH">0.11994165248152953</absoluteCalibrationConstant>
+          <absoluteCalibrationConstant polarisation="VV">0.11994165248152953</absoluteCalibrationConstant>
+        </absoluteCalibrationConstantList>
+      </radiometricCalibration>
+      <polarimetricCalibration>
+        <polarimetricCorrectionFlag>false</polarimetricCorrectionFlag>
+        <txDistortionMatrixCorrectionFlag>false</txDistortionMatrixCorrectionFlag>
+        <rxDistortionMatrixCorrectionFlag>false</rxDistortionMatrixCorrectionFlag>
+        <crossTalkCorrectionFlag>false</crossTalkCorrectionFlag>
+        <crossTalkList>
+          <crossTalkHVRx>
+            <re>0</re>
+            <im>0</im>
+          </crossTalkHVRx>
+          <crossTalkVHRx>
+            <re>0</re>
+            <im>0</im>
+          </crossTalkVHRx>
+          <crossTalkVHTx>
+            <re>0</re>
+            <im>0</im>
+          </crossTalkVHTx>
+          <crossTalkHVTx>
+            <re>0</re>
+            <im>0</im>
+          </crossTalkHVTx>
+        </crossTalkList>
+        <channelImbalanceCorrectionFlag>false</channelImbalanceCorrectionFlag>
+        <channelImbalanceList>
+          <channelImbalHVRx>
+            <re>1</re>
+            <im>0</im>
+          </channelImbalHVRx>
+          <channelImbalHVTx>
+            <re>1</re>
+            <im>0</im>
+          </channelImbalHVTx>
+        </channelImbalanceList>
+      </polarimetricCalibration>
+      <ionosphereCalibration>
+        <ionosphereHeightDefocusingFlag>false</ionosphereHeightDefocusingFlag>
+        <ionosphereHeightEstimationMethod>Automatic</ionosphereHeightEstimationMethod>
+        <ionosphereHeightValue units="m">350000</ionosphereHeightValue>
+        <ionosphereHeightEstimationMethodLatitudeThreshold units="deg">10</ionosphereHeightEstimationMethodLatitudeThreshold>
+        <ionosphereHeightMinimumValue units="m">200000</ionosphereHeightMinimumValue>
+        <ionosphereHeightMaximumValue units="m">450000</ionosphereHeightMaximumValue>
+        <squintSensitivityNumberOfLooks>8</squintSensitivityNumberOfLooks>
+        <squintSensitivityNumberOfTicks>10000</squintSensitivityNumberOfTicks>
+        <squintSensitivityFittingError units="(rad/nT)^2" count="2">1 1</squintSensitivityFittingError>
+        <gaussianFilterMaximumMajorAxisLength>65536</gaussianFilterMaximumMajorAxisLength>
+        <gaussianFilterMaximumMinorAxisLength>65536</gaussianFilterMaximumMinorAxisLength>
+        <gaussianFilterMajorAxisLength>65536</gaussianFilterMajorAxisLength>
+        <gaussianFilterMinorAxisLength>65536</gaussianFilterMinorAxisLength>
+        <gaussianFilterSlope>1.0</gaussianFilterSlope>
+        <faradayRotationCorrectionFlag>false</faradayRotationCorrectionFlag>
+        <ionosphericPhaseScreenCorrectionFlag>false</ionosphericPhaseScreenCorrectionFlag>
+        <groupDelayCorrectionFlag>false</groupDelayCorrectionFlag>
+        <blockLines>50000</blockLines>
+        <blockOverlapLines>4000</blockOverlapLines>
+      </ionosphereCalibration>
+      <autofocus>
+        <autofocusFlag>false</autofocusFlag>
+        <autofocusMethod>Map Drift</autofocusMethod>
+        <mapDriftAzimuthSubBands>1</mapDriftAzimuthSubBands>
+        <mapDriftCorrelationWindowWidth>1</mapDriftCorrelationWindowWidth>
+        <mapDriftCorrelationWindowHeight>1</mapDriftCorrelationWindowHeight>
+        <mapDriftRangeCorrelationWindows>1</mapDriftRangeCorrelationWindows>
+        <mapDriftAzimuthCorrelationWindows>1</mapDriftAzimuthCorrelationWindows>
+        <maxValidShift>999</maxValidShift>
+        <validBlocksPercentage>1.0</validBlocksPercentage>
+      </autofocus>
+      <multilook>
+        <rangeProcessingParametersList count="3">
+          <processingParameters>
+            <swath>S1</swath>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.9055</windowCoefficient>
+            <lookBandwidth units="Hz">6120000</lookBandwidth>
+            <numberOfLooks>1</numberOfLooks>
+            <lookCentralFrequencies count="1" units="Hz">0.0</lookCentralFrequencies>
+            <upsamplingFactor>3</upsamplingFactor>
+            <downsamplingFactor>1</downsamplingFactor>
+          </processingParameters>
+          <processingParameters>
+            <swath>S2</swath>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.8555</windowCoefficient>
+            <lookBandwidth units="Hz">6120000</lookBandwidth>
+            <numberOfLooks>1</numberOfLooks>
+            <lookCentralFrequencies count="1" units="Hz">0.0</lookCentralFrequencies>
+            <upsamplingFactor>3</upsamplingFactor>
+            <downsamplingFactor>1</downsamplingFactor>
+          </processingParameters>
+          <processingParameters>
+            <swath>S3</swath>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.8555</windowCoefficient>
+            <lookBandwidth units="Hz">6120000</lookBandwidth>
+            <numberOfLooks>1</numberOfLooks>
+            <lookCentralFrequencies count="1" units="Hz">0.0</lookCentralFrequencies>
+            <upsamplingFactor>3</upsamplingFactor>
+            <downsamplingFactor>1</downsamplingFactor>
+          </processingParameters>
+        </rangeProcessingParametersList>
+        <azimuthProcessingParametersList count="3">
+          <processingParameters>
+            <swath>S1</swath>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.7735</windowCoefficient>
+            <lookBandwidth units="Hz">141.5</lookBandwidth>
+            <numberOfLooks>6</numberOfLooks>
+            <lookCentralFrequencies count="6" units="Hz">-353.75 -212.25 -70.75 70.75 212.25 353.75</lookCentralFrequencies>
+            <upsamplingFactor>3</upsamplingFactor>
+            <downsamplingFactor>10</downsamplingFactor>
+          </processingParameters>
+          <processingParameters>
+            <swath>S2</swath>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.7778</windowCoefficient>
+            <lookBandwidth units="Hz">141.5</lookBandwidth>
+            <numberOfLooks>6</numberOfLooks>
+            <lookCentralFrequencies count="6" units="Hz">-353.75 -212.25 -70.75 70.75 212.25 353.75</lookCentralFrequencies>
+            <upsamplingFactor>3</upsamplingFactor>
+            <downsamplingFactor>10</downsamplingFactor>
+          </processingParameters>
+          <processingParameters>
+            <swath>S3</swath>
+            <windowType>Hamming</windowType>
+            <windowCoefficient>0.7778</windowCoefficient>
+            <lookBandwidth units="Hz">141.5</lookBandwidth>
+            <numberOfLooks>6</numberOfLooks>
+            <lookCentralFrequencies count="6" units="Hz">-353.75 -212.25 -70.75 70.75 212.25 353.75</lookCentralFrequencies>
+            <upsamplingFactor>3</upsamplingFactor>
+            <downsamplingFactor>10</downsamplingFactor>
+          </processingParameters>
+        </azimuthProcessingParametersList>
+        <detectionFlag>true</detectionFlag>
+      </multilook>
+      <thermalDenoising>
+        <thermalDenoisingFlag>false</thermalDenoisingFlag>
+        <noiseParametersSource>Extracted</noiseParametersSource>
+        <noiseEquivalentEchoesFlag>false</noiseEquivalentEchoesFlag>
+        <noiseGainList count="4">
+          <noiseGain polarisation="HH">57.32885638688862</noiseGain>
+          <noiseGain polarisation="HV">57.32885638688862</noiseGain>
+          <noiseGain polarisation="VH">57.32885638688862</noiseGain>
+          <noiseGain polarisation="VV">57.32885638688862</noiseGain>
+        </noiseGainList>
+      </thermalDenoising>
+      <groundProjection>
+        <groundProjectionFlag>true</groundProjectionFlag>
+        <rangePixelSpacing units="m">25</rangePixelSpacing>
+        <filterType>GLS</filterType>
+        <filterBandwidth units="Hz">6000000</filterBandwidth>
+        <filterLength>21</filterLength>
+        <numberOfFilters>101</numberOfFilters>
+      </groundProjection>
+      <l1ProductExport>
+        <l1aProductDOI>DOI_L1a</l1aProductDOI>
+        <l1bProductDOI>DOI_L1b</l1bProductDOI>
+        <pixelRepresentation>Abs</pixelRepresentation>
+        <pixelQuantity>Beta-Nought</pixelQuantity>
+        <absCompressionMethod>LERC_ZSTD</absCompressionMethod>
+        <absMaxZError>0.0001</absMaxZError>
+        <absMaxZErrorPercentile>0</absMaxZErrorPercentile>
+        <phaseCompressionMethod>LERC_ZSTD</phaseCompressionMethod>
+        <phaseMaxZError units="rad">0.001</phaseMaxZError>
+        <phaseMaxZErrorPercentile>0</phaseMaxZErrorPercentile>
+        <noPixelValue>-9999.0</noPixelValue>
+        <blockSize>512</blockSize>
+        <lutRangeDecimationFactorList count="3">
+          <lutDecimationFactor group="DEM based LUT">2</lutDecimationFactor>
+          <lutDecimationFactor group="RFI based LUT">20</lutDecimationFactor>
+          <lutDecimationFactor group="Image based LUT">20</lutDecimationFactor>
+        </lutRangeDecimationFactorList>
+        <lutAzimuthDecimationFactorList count="3">
+          <lutDecimationFactor group="DEM based LUT">12</lutDecimationFactor>
+          <lutDecimationFactor group="RFI based LUT">120</lutDecimationFactor>
+          <lutDecimationFactor group="Image based LUT">120</lutDecimationFactor>
+        </lutAzimuthDecimationFactorList>
+        <lutBlockSize>512</lutBlockSize>
+        <lutLayersCompletenessFlag>true</lutLayersCompletenessFlag>
+        <l1aQlColourCodingMethod>Pauli and HSV</l1aQlColourCodingMethod>
+        <l1bQlColourCodingMethod>Lexicographic</l1bQlColourCodingMethod>
+        <qlRangeDecimationFactor>2</qlRangeDecimationFactor>
+        <qlRangeAveragingFactor>2</qlRangeAveragingFactor>
+        <qlAzimuthDecimationFactor>12</qlAzimuthDecimationFactor>
+        <qlAzimuthAveragingFactor>12</qlAzimuthAveragingFactor>
+        <qlAbsoluteScalingFactorList count="3">
+          <qlAbsoluteScalingFactor channel="RED">1.0</qlAbsoluteScalingFactor>
+          <qlAbsoluteScalingFactor channel="GREEN">1.0</qlAbsoluteScalingFactor>
+          <qlAbsoluteScalingFactor channel="BLUE">1.0</qlAbsoluteScalingFactor>
+        </qlAbsoluteScalingFactorList>
+      </l1ProductExport>
+    </l1Product>
+  </l1ProductList>
+</auxiliaryL1ProcessingParameters>

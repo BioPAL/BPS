@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<auxiliaryL2bFDProcessingParameters schemaVersion="3.7.0">
+  <l2bFDProductDOI>L2bFDProductDOI</l2bFDProductDOI>
+  <minimumL2aCoverage>4.0</minimumL2aCoverage>
+  <compressionOptions>
+    <MDS>
+      <FD>
+        <compressionFactor>5</compressionFactor>
+      </FD>
+      <probabilityOfChange>
+        <compressionFactor>5</compressionFactor>
+        <MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+      </probabilityOfChange>
+      <CFM>
+        <compressionFactor>5</compressionFactor>
+      </CFM>
+      <HeatMap>
+        <compressionFactor>5</compressionFactor>
+      </HeatMap>
+      <acquisitionIdImage>
+        <compressionFactor>5</compressionFactor>
+      </acquisitionIdImage>
+    </MDS>
+    <MDS_blockSize>128</MDS_blockSize>
+  </compressionOptions>
+</auxiliaryL2bFDProcessingParameters>

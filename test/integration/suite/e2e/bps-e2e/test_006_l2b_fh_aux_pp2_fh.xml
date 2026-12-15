@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<auxiliaryL2bFHProcessingParameters schemaVersion="3.7.0">
+  <l2bFHProductDOI>L2bFHProductDOI</l2bFHProductDOI>
+  <minimumL2aCoverage>4.0</minimumL2aCoverage>
+  <forestMaskingFlag>true</forestMaskingFlag>
+  <rollOffFactorAzimuth>0.1</rollOffFactorAzimuth>
+  <rollOffFactorRange>0.1</rollOffFactorRange>
+  <compressionOptions>
+    <MDS>
+      <FH>
+        <compressionFactor>5</compressionFactor>
+        <MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+      </FH>
+      <Quality>
+        <compressionFactor>5</compressionFactor>
+        <MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+      </Quality>
+      <BPS_FNF>
+        <compressionFactor>5</compressionFactor>
+      </BPS_FNF>
+      <HeatMap>
+        <compressionFactor>5</compressionFactor>
+        <MAX_Z_ERROR>0.0001</MAX_Z_ERROR>
+      </HeatMap>
+      <acquisitionIdImage>
+        <compressionFactor>5</compressionFactor>
+      </acquisitionIdImage>
+    </MDS>
+    <MDS_blockSize>128</MDS_blockSize>
+  </compressionOptions>
+</auxiliaryL2bFHProcessingParameters>
