@@ -25,7 +25,6 @@
 /pyproject.toml                         @matteoaletti
 /pytest.ini                             @matteoaletti
 /ruff.toml                              @matteoaletti
-/noxfile.py                             @matteoaletti
 /.gitignore                             @matteoaletti
 /.secrets.baseline                      @matteoaletti
 

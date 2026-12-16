@@ -12,7 +12,7 @@ Complete guide to code structure, module interfaces, development patterns, and d
 4. [Development Patterns](#development-patterns)
 5. [Development Guide](#development-guide)
 6. [Best Practices](#best-practices)
-7. [Automation Tools](#automation-tools): nox, xsdata
+7. [Automation Scripts](#automation-scripts): versioning, XSD alignment, xsdata
 
 ---
 
@@ -46,6 +46,7 @@ biomass-bps/
 ├── bps-stack_processor/          # SAR stack main processor
 │
 ├── bps-dockerfiles/              # Container definitions
+├── scripts/                      # XSD alignment, model generation and versioning automation
 │
 ├── tests/                        # Repository-level CI harness (see below)
 │   ├── baseline/
@@ -56,7 +57,6 @@ biomass-bps/
 ├── pyproject.toml                # ruff, mypy, black configuration
 ├── ruff.toml                     # Linting configuration
 ├── pytest.ini                    # Test markers definition
-├── noxfile.py                    # Automation sessions (XSD, versioning)
 ├── .pre-commit-config.yaml       # Local validation hooks
 ├── .github/
 │   ├── tier-policy.yml           # Automatic tier classification policy
@@ -123,7 +123,6 @@ These files apply to the entire monorepo:
 | `pyproject.toml`           | Monorepo-level tool configuration (black, ruff, mypy)                                      |
 | `ruff.toml`                | Ruff linting configuration (`line-length = 120`)                                           |
 | `pytest.ini`               | Pytest markers (`unit`, `baseline`, `extended`, `heavy`, `smoke`, `integration`, `public`) |
-| `noxfile.py`               | Automation sessions (see [Automation Tools](#automation-tools))                            |
 | `.pre-commit-config.yaml`  | Pre-commit hooks for local validation                                                      |
 | `.github/tier-policy.yml`  | Automatic CI tier classification policy                                                    |
 | `.github/CODEOWNERS`       | Required reviewers per path (ESA gate on `VERSION` and `CHANGELOG.md`)                     |
@@ -345,7 +344,7 @@ def calculate_biomass(
 - Scientific: numpy, scipy, xarray, numba, netcdf4
 - Data models: xsdata (generated from XSD schemas)
 - Testing: pytest, pytest-cov
-- Development: black, ruff, mypy, pre-commit, nox
+- Development: black, ruff, mypy, pre-commit
 
 ---
 
@@ -366,6 +365,7 @@ def calculate_agb(sar_data: np.ndarray, config: dict) -> np.ndarray:
     # Process data
     result = process(sar_data, config)
     return result
+
 
 # Avoid: Function with side effects
 def calculate_agb(sar_data: np.ndarray):
@@ -744,27 +744,28 @@ def public_function(
 
 **Questions?** Open an issue with the `architecture` label or contact core maintainers.
 
-## Automation Tools
+## Automation Scripts
 
-### nox
+### Automation Scripts
 
-`nox` at the repository root provides automation sessions:
+The repository's automation tasks are implemented as standalone scripts in `scripts/`:
 
-| Session               | Command                      | Purpose                                                        |
-| --------------------- | ---------------------------- | -------------------------------------------------------------- |
-| `align_xsd`           | `nox -s align_xsd`           | Aligns XSD schemas across `bps-*` submodules                   |
-| `generate_xsd_models` | `nox -s generate_xsd_models` | Generates Python models from BIOMASS XSD schemas via xsdata    |
-| `version_update`      | `nox -s version_update`      | Bumps the version across all `.py`, `.toml`, and `.yaml` files |
+| Task                  | Command                                                       | Purpose                                                       |
+| --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| Check XSD alignment   | `python scripts\xsd_alignment.py check all`                   | Checks configured package XSDs against repository references |
+| Align XSDs            | `python scripts\xsd_alignment.py align all`                   | Copies repository reference XSDs into configured packages    |
+| Generate XSD models   | `python scripts\generate_xsd_models.py`                       | Generates Python models from the configured XSD schemas      |
+| Update versions       | `python scripts\version_update.py <major.minor.patch>`        | Updates package and task-table versions                      |
 
 ### xsdata
 
 BIOMASS XSD schemas define the input/output data formats for the processors. Python models are generated automatically:
 
 ```bash
-nox -s generate_xsd_models
+python scripts\generate_xsd_models.py
 ```
 
-Generated models are stored in `aux_pp2_*_models/` directories. These are excluded from mypy type checking and from version control (`.gitignore`). Run `nox -s generate_xsd_models` after any XSD schema update.
+Generated model modules are written to `io/` subpackages across the configured packages. For example, `aux_pp2_2a_models`, `common_types`, and versioned annotation-model packages are generated; `aux_pp2_*_models` is only one family. Run `python scripts\generate_xsd_models.py` after any XSD schema update.
 
 ---
 
