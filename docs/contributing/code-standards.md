@@ -372,7 +372,7 @@ The actual pinned versions in `.pre-commit-config.yaml`:
 **Python code quality:**
 - **black** (v24.10.0): Automatic code formatting
 - **ruff** (v0.9.1): Fast linting and import sorting, with `--fix`
-- **mypy** (v1.14.1): Type checking (excludes tests, docs, noxfile, recipe, aux_pp2_models)
+- **mypy** (v1.14.1): Type checking (excludes tests, docs, recipe)
 - **detect-secrets** (v1.5.0): Prevents committing secrets/credentials (baseline: `.secrets.baseline`)
 
 **License compliance:**

@@ -44,7 +44,7 @@ The PR requires:
 On the same PR, bump the version and update the changelog:
 
 ```bash
-nox -s version_update
+python scripts\version_update.py <major.minor.patch>
 ```
 
 Then update `CHANGELOG.md` with the changes for this release.
@@ -118,7 +118,7 @@ Publication to PyPI via OIDC trusted publishing is prepared in `release.yml` but
 | Global BPS suite | `MM.PP` (Major.Patch) | `5.0` |
 | Per-module tag | `bps-<module>-X.Y.Z` (semver) | `bps-l2b_fh_processor-5.0.0` |
 
-Version updates across all files are automated via `nox -s version_update`.
+Version updates are automated via `python scripts\version_update.py <major.minor.patch>`.
 
 ---
 
@@ -131,7 +131,7 @@ The CycloneDX SBOM lists all project dependencies and their licenses. It is gene
 ## Pre-Release Checklist
 
 - [ ] PR opened from `develop` to `release`
-- [ ] `VERSION` updated via `nox -s version_update`
+- [ ] `VERSION` updated via `python scripts\version_update.py <major.minor.patch>`
 - [ ] `CHANGELOG.md` updated with all changes for this release
 - [ ] Heavy CI dispatched on the `develop → release` PR with `run_heavy=true`
 - [ ] `CI gate` green on the `develop → release` PR (baseline + extended + heavy)
