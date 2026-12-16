@@ -744,7 +744,7 @@ class MainAnnotationType:
     )
     schema_version: str = field(
         init=False,
-        default="3.5.0",
+        default="3.6.0",
         metadata={
             "name": "schemaVersion",
             "type": "Attribute",

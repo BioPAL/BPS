@@ -16,20 +16,19 @@ __version__ = "4.6.0.dev0"
 
 BPS_PPD_VERSION = "V3.1.0"
 
-BPS_AUX_FMT_VERSION = "V3.7.0"
-
 BPS_ATBD_L1_VERSION = "V1.2.5"
 BPS_ATBD_STA_VERSION = "V1.4.0"
 BPS_ATBD_FH_VERSION = "V2.2.0"
 BPS_ATBD_FD_VERSION = "V2.1.8"
 BPS_ATBD_AGB_VERSION = "V3.1.4"
 
+BPS_AUX_FMT_VERSION = "V3.8.0"
 
-BPS_PFD_L1_VERSION = "V1.7.0"
-BPS_PFD_FH_VERSION = "V3.5.0"
+BPS_PFD_L1_VERSION = "V1.8.0"
+BPS_PFD_FH_VERSION = "V3.6.0"
 BPS_PFD_TFH_VERSION = "not available"
-BPS_PFD_FD_VERSION = "V3.5.0"
-BPS_PFD_AGB_VERSION = "V3.5.0"
+BPS_PFD_FD_VERSION = "V3.6.0"
+BPS_PFD_AGB_VERSION = "V3.6.0"
 
 ANNOTATION_VERSION = Literal["v460", "v450", "v445"]
 LATEST_VERSION_STR: ANNOTATION_VERSION = "v460"
@@ -48,15 +47,15 @@ PFD_VERSION_MAPPING: dict[ANNOTATION_VERSION, dict[ANNOTATION_LEVEL, str]] = {
         "l2b agb": BPS_PFD_AGB_VERSION,
     },
     "v450": {
-        "l1ab": BPS_PFD_L1_VERSION,
-        "l1c": BPS_PFD_L1_VERSION,
-        "l2a fh": BPS_PFD_FH_VERSION,
-        "l2a fd": BPS_PFD_FD_VERSION,
-        "l2a gn": BPS_PFD_AGB_VERSION,
-        "l2a tfh": BPS_PFD_TFH_VERSION,
-        "l2b fh": BPS_PFD_FH_VERSION,
-        "l2b fd": BPS_PFD_FD_VERSION,
-        "l2b agb": BPS_PFD_AGB_VERSION,
+        "l1ab": "V1.7.0",
+        "l1c": "V1.7.0",
+        "l2a fh": "V3.5.0",
+        "l2a fd": "V3.5.0",
+        "l2a gn": "V3.5.0",
+        "l2a tfh": "not available",
+        "l2b fh": "V3.5.0",
+        "l2b fd": "V3.5.0",
+        "l2b agb": "V3.5.0",
     },
     "v445": {
         "l1ab": "V1.6.1",

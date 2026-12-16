@@ -1900,7 +1900,7 @@ class AuxiliaryInstrumentParametersType:
     )
     schema_version: str = field(
         init=False,
-        default="3.7.0",
+        default="3.8.0",
         metadata={
             "name": "schemaVersion",
             "type": "Attribute",
