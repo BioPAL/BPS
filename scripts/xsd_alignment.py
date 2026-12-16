@@ -122,23 +122,34 @@ def main() -> int:
 
     for command in ("check", "align"):
         subparser = subparsers.add_parser(command)
-        subparser.add_argument("subproject", choices=SUBPROJECT_TO_PACKAGE, help="subproject to process")
+        subparser.add_argument(
+            "subproject",
+            choices=("all", *SUBPROJECT_TO_PACKAGE),
+            help="subproject to process, or 'all' for every configured subproject",
+        )
 
     args = parser.parse_args()
-    package = SUBPROJECT_TO_PACKAGE[args.subproject]
+    subprojects = SUBPROJECT_TO_PACKAGE if args.subproject == "all" else (args.subproject,)
+    succeeded = True
 
-    if args.command == "align":
-        if not align_xsd(package):
-            return 1
-        print(f"XSD files inside subproject {args.subproject!r} aligned successfully.")
-        return 0
+    for subproject in subprojects:
+        package = SUBPROJECT_TO_PACKAGE[subproject]
+        if args.command == "align":
+            aligned = align_xsd(package)
+            if aligned:
+                print(f"XSD files inside subproject {subproject!r} aligned successfully.")
+            else:
+                succeeded = False
+            continue
 
-    if not check_xsd_alignment(package):
-        print(f"XSD files inside subproject {args.subproject!r} are not aligned.", file=sys.stderr)
-        return 1
+        aligned = check_xsd_alignment(package)
+        if aligned:
+            print(f"XSD files inside subproject {subproject!r} are aligned.")
+        else:
+            print(f"XSD files inside subproject {subproject!r} are not aligned.", file=sys.stderr)
+            succeeded = False
 
-    print(f"XSD files inside subproject {args.subproject!r} are aligned.")
-    return 0
+    return 0 if succeeded else 1
 
 
 if __name__ == "__main__":
