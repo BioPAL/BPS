@@ -1205,7 +1205,7 @@ class StaMainAnnotationType:
     )
     schema_version: str = field(
         init=False,
-        default="1.7.0",
+        default="1.8.0",
         metadata={
             "name": "schemaVersion",
             "type": "Attribute",

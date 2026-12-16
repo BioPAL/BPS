@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<auxiliaryL1ProcessingParameters xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../support/bio-aux-pp1.xsd" schemaVersion="3.7.0">
+<auxiliaryL1ProcessingParameters xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../../xsd/biomass-xsd/bio-aux-pp1.xsd" schemaVersion="3.8.0">
   <l1ProductList count="1">
     <l1Product>
       <productID>SM_DGM__1S</productID>

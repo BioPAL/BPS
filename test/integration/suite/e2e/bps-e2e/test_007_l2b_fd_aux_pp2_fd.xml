@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<auxiliaryL2bFDProcessingParameters schemaVersion="3.7.0">
+<auxiliaryL2bFDProcessingParameters xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../../xsd/biomass-xsd/bio-aux-pp2_fd.xsd" schemaVersion="3.8.0">
   <l2bFDProductDOI>L2bFDProductDOI</l2bFDProductDOI>
   <minimumL2aCoverage>4.0</minimumL2aCoverage>
   <compressionOptions>
