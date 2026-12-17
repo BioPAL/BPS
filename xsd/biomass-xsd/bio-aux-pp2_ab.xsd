@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="3.7.0">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
 	<xsd:simpleType name="referenceSelectionType">
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="refOnly"/>
-			<xsd:enumeration value="firstIterationOnly"/>
-			<xsd:enumeration value="weightedMean"/>
+			<xsd:enumeration value="refOnly" />
+			<xsd:enumeration value="firstIterationOnly" />
+			<xsd:enumeration value="weightedMean" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:complexType name="auxiliaryL2bABProcessingParametersType">
@@ -101,7 +101,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0"/>
+		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0" />
 	</xsd:complexType>
 	<xsd:complexType name="compressionOptionsL2bAB">
 		<xsd:sequence>
@@ -198,21 +198,21 @@
 			<xsd:documentation>Enumeration of AGB algorithm indexings.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="none"/>
-			<xsd:enumeration value="p"/>
-			<xsd:enumeration value="j"/>
-			<xsd:enumeration value="k"/>
-			<xsd:enumeration value="pj"/>
-			<xsd:enumeration value="pk"/>
-			<xsd:enumeration value="jk"/>
-			<xsd:enumeration value="pjk"/>
+			<xsd:enumeration value="none" />
+			<xsd:enumeration value="p" />
+			<xsd:enumeration value="j" />
+			<xsd:enumeration value="k" />
+			<xsd:enumeration value="pj" />
+			<xsd:enumeration value="pk" />
+			<xsd:enumeration value="jk" />
+			<xsd:enumeration value="pjk" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:complexType name="backscatterLimitsType">
 		<xsd:sequence>
-			<xsd:element name="hh" type="minMaxType"/>
-			<xsd:element name="vh" type="minMaxType"/>
-			<xsd:element name="vv" type="minMaxType"/>
+			<xsd:element name="hh" type="minMaxType" />
+			<xsd:element name="vh" type="minMaxType" />
+			<xsd:element name="vv" type="minMaxType" />
 		</xsd:sequence>
 	</xsd:complexType>
 </xsd:schema>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
-	<xsd:include schemaLocation="./bio-l2l3-common-annotations.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
+	<xsd:include schemaLocation="./bio-l2l3-common-annotations.xsd" />
 	<xsd:complexType name="processingParametersL2aType">
 		<xsd:sequence>
 			<xsd:element name="processorVersion" type="xsd:string">
@@ -330,12 +330,12 @@
 			<xsd:documentation>Vertical profile choice.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="default profile"/>
+			<xsd:enumeration value="default profile" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:complexType name="verticalReflectivityProfileType">
 		<xsd:sequence>
-			<xsd:element name="val" type="xsd:float" maxOccurs="unbounded"/>
+			<xsd:element name="val" type="xsd:float" maxOccurs="unbounded" />
 		</xsd:sequence>
 		<xsd:attribute name="count" type="xsd:unsignedInt" use="required">
 			<xsd:annotation>
@@ -348,8 +348,8 @@
 			<xsd:documentation>Forest height inversion option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="single"/>
-			<xsd:enumeration value="dual"/>
+			<xsd:enumeration value="single" />
+			<xsd:enumeration value="dual" />
 		</xsd:restriction>
 	</xsd:simpleType>
 </xsd:schema>

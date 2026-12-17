@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
-	<xsd:include schemaLocation="./bio-l2l3-common-annotations.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
+	<xsd:include schemaLocation="./bio-l2l3-common-annotations.xsd" />
 	<xsd:simpleType name="referenceSelectionType">
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="refOnly"/>
-			<xsd:enumeration value="firstIterationOnly"/>
-			<xsd:enumeration value="weightedMean"/>
+			<xsd:enumeration value="refOnly" />
+			<xsd:enumeration value="firstIterationOnly" />
+			<xsd:enumeration value="weightedMean" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:complexType name="processingParametersL2aType">
@@ -170,7 +170,7 @@
 					<xsd:documentation>The minimum [%] of invalid pixels that triggers a new iteration.Default value is 5.0</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="estimatedParameters" type="estimatedParametersL2bAGB"/>
+			<xsd:element name="estimatedParameters" type="estimatedParametersL2bAGB" />
 			<xsd:element name="compressionOptions" type="compressionOptionsL2b">
 				<xsd:annotation>
 					<xsd:documentation>Configurable compression options for all the L2a MDS COG and ADS NetCDF LUT variables.</xsd:documentation>
@@ -352,43 +352,43 @@
 									<xsd:element name="N" minOccurs="1" maxOccurs="1">
 										<xsd:complexType>
 											<xsd:sequence>
-												<xsd:element name="mean" type="xsd:float"/>
-												<xsd:element name="std" type="xsd:float"/>
+												<xsd:element name="mean" type="xsd:float" />
+												<xsd:element name="std" type="xsd:float" />
 											</xsd:sequence>
 										</xsd:complexType>
 									</xsd:element>
 									<xsd:element name="A" minOccurs="1" maxOccurs="1">
 										<xsd:complexType>
 											<xsd:sequence>
-												<xsd:element name="mean" type="xsd:float"/>
-												<xsd:element name="std" type="xsd:float"/>
+												<xsd:element name="mean" type="xsd:float" />
+												<xsd:element name="std" type="xsd:float" />
 											</xsd:sequence>
 										</xsd:complexType>
 									</xsd:element>
 									<xsd:element name="L" minOccurs="1" maxOccurs="1">
 										<xsd:complexType>
 											<xsd:sequence>
-												<xsd:element name="mean" type="xsd:float"/>
-												<xsd:element name="std" type="xsd:float"/>
+												<xsd:element name="mean" type="xsd:float" />
+												<xsd:element name="std" type="xsd:float" />
 											</xsd:sequence>
 										</xsd:complexType>
 									</xsd:element>
 								</xsd:all>
-								<xsd:attribute name="dates" type="xsd:string" use="required"/>
+								<xsd:attribute name="dates" type="xsd:string" use="required" />
 							</xsd:complexType>
 						</xsd:element>
 					</xsd:sequence>
-					<xsd:attribute name="classes" type="xsd:string" use="required"/>
+					<xsd:attribute name="classes" type="xsd:string" use="required" />
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="polarisations" use="required">
 			<xsd:simpleType>
 				<xsd:restriction base="xsd:string">
-					<xsd:enumeration value="HH VH VV"/>
-					<xsd:enumeration value="HH"/>
-					<xsd:enumeration value="VH"/>
-					<xsd:enumeration value="VV"/>
+					<xsd:enumeration value="HH VH VV" />
+					<xsd:enumeration value="HH" />
+					<xsd:enumeration value="VH" />
+					<xsd:enumeration value="VV" />
 				</xsd:restriction>
 			</xsd:simpleType>
 		</xsd:attribute>

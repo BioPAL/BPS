@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="3.7.0">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
 	<xsd:complexType name="delayListType">
 		<xsd:sequence>
 			<xsd:element name="delayGt1" type="floatWithUnit">
@@ -101,7 +101,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="auxiliaryCalSiteInformationType">
 		<xsd:sequence>
@@ -111,7 +111,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0"/>
+		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0" />
 	</xsd:complexType>
 	<xsd:element name="auxiliaryCalSiteInformation" type="auxiliaryCalSiteInformationType">
 		<xsd:annotation>

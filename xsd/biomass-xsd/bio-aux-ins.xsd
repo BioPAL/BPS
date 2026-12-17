@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="3.7.0">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
 	<xsd:complexType name="modelDriftType">
 		<xsd:sequence>
 			<xsd:element name="modelInterval">
@@ -10,7 +10,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -46,7 +46,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -73,7 +73,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -88,7 +88,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="ispType">
 		<xsd:sequence>
@@ -108,7 +108,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:int">
-						<xsd:minInclusive value="-1"/>
+						<xsd:minInclusive value="-1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -127,7 +127,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="sectionType">
 		<xsd:sequence>
@@ -156,7 +156,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="acquisitionModeType">
 		<xsd:sequence>
@@ -200,7 +200,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="unBAQLUTType">
 		<xsd:sequence>
@@ -229,7 +229,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="unBAQSmallASMLUTType">
 		<xsd:sequence>
@@ -258,7 +258,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="temperatureLUTType">
 		<xsd:sequence>
@@ -296,7 +296,7 @@
 	<xsd:complexType name="Poly_Type">
 		<xsd:simpleContent>
 			<xsd:extension base="floatArray">
-				<xsd:attribute name="value" type="xsd:string" use="required"/>
+				<xsd:attribute name="value" type="xsd:string" use="required" />
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -308,7 +308,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="Temp_Variation_Type">
 		<xsd:sequence>
@@ -405,7 +405,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="Freq_Variation_2_Type">
 		<xsd:sequence>
@@ -663,9 +663,9 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="A1" type="xsd:unsignedInt" use="required"/>
-		<xsd:attribute name="A2" type="xsd:unsignedInt" use="required"/>
-		<xsd:attribute name="A3" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="A1" type="xsd:unsignedInt" use="required" />
+		<xsd:attribute name="A2" type="xsd:unsignedInt" use="required" />
+		<xsd:attribute name="A3" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="CDN_RXCal_Type">
 		<xsd:sequence>
@@ -695,9 +695,9 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="A1" type="xsd:unsignedInt" use="required"/>
-		<xsd:attribute name="A2" type="xsd:unsignedInt" use="required"/>
-		<xsd:attribute name="A3" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="A1" type="xsd:unsignedInt" use="required" />
+		<xsd:attribute name="A2" type="xsd:unsignedInt" use="required" />
+		<xsd:attribute name="A3" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="CDN_ShCal_Type">
 		<xsd:sequence>
@@ -727,9 +727,9 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="A1" type="xsd:unsignedInt" use="required"/>
-		<xsd:attribute name="A2" type="xsd:unsignedInt" use="required"/>
-		<xsd:attribute name="A3" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="A1" type="xsd:unsignedInt" use="required" />
+		<xsd:attribute name="A2" type="xsd:unsignedInt" use="required" />
+		<xsd:attribute name="A3" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="PAS-CDN_Calibration_Cable_Type">
 		<xsd:sequence>
@@ -846,7 +846,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="ID" type="xsd:string" use="required"/>
+		<xsd:attribute name="ID" type="xsd:string" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="attenuatorsSettingsType">
 		<xsd:sequence>
@@ -856,7 +856,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="auxiliaryInstrumentParametersType">
 		<xsd:sequence>
@@ -867,7 +867,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -879,8 +879,8 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="-180.0"/>
-							<xsd:maxInclusive value="180.0"/>
+							<xsd:minInclusive value="-180.0" />
+							<xsd:maxInclusive value="180.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -892,7 +892,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -904,7 +904,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -930,7 +930,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0"/>
+		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0" />
 	</xsd:complexType>
 	<xsd:element name="auxiliaryInstrumentParameters" type="auxiliaryInstrumentParametersType">
 		<xsd:annotation>

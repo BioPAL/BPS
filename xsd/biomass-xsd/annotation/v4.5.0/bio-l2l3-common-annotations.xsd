@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
 	<xsd:complexType name="polarisationListType">
 		<xsd:sequence>
 			<xsd:element name="polarisation" minOccurs="3" maxOccurs="3">
@@ -9,12 +9,12 @@
 				</xsd:annotation>
 				<xsd:complexType>
 					<xsd:simpleContent>
-						<xsd:extension base="polarisationType"/>
+						<xsd:extension base="polarisationType" />
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="integerListType">
 		<xsd:sequence>
@@ -56,7 +56,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="ID" type="xsd:string" use="required"/>
+		<xsd:attribute name="ID" type="xsd:string" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="calABfilteredCoverageType">
 		<xsd:sequence>
@@ -104,7 +104,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="ID" type="xsd:string" use="required"/>
+		<xsd:attribute name="ID" type="xsd:string" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="GNcoverageType">
 		<xsd:sequence>
@@ -119,7 +119,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="acquisitionID" type="xsd:string" use="required"/>
+		<xsd:attribute name="acquisitionID" type="xsd:string" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="GNfilteredCoverageType">
 		<xsd:sequence>
@@ -162,12 +162,12 @@
 				</xsd:annotation>
 				<xsd:complexType mixed="false">
 					<xsd:complexContent>
-						<xsd:extension base="acquisitionType"/>
+						<xsd:extension base="acquisitionType" />
 					</xsd:complexContent>
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="acquisitionType">
 		<xsd:sequence>
@@ -177,14 +177,14 @@
 				</xsd:annotation>
 				<xsd:complexType>
 					<xsd:simpleContent>
-						<xsd:extension base="xsd:string"/>
+						<xsd:extension base="xsd:string" />
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
-			<xsd:element name="staQuality" type="staQualityType"/>
+			<xsd:element name="staQuality" type="staQualityType" />
 		</xsd:sequence>
-		<xsd:attribute name="referenceImage" type="bool" use="required"/>
-		<xsd:attribute name="averageWavenumber" type="xsd:float" use="optional"/>
+		<xsd:attribute name="referenceImage" type="bool" use="required" />
+		<xsd:attribute name="averageWavenumber" type="xsd:float" use="optional" />
 	</xsd:complexType>
 	<xsd:complexType name="staQualityType">
 		<xsd:sequence>
@@ -208,7 +208,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="staQualityParametersType">
 		<xsd:sequence>
@@ -263,7 +263,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="productL2aType">
 		<xsd:sequence>
@@ -372,7 +372,7 @@
 	<xsd:complexType name="selectedReferenceImageType">
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:unsignedByte">
-				<xsd:attribute name="acquisitionID" type="xsd:string" use="required"/>
+				<xsd:attribute name="acquisitionID" type="xsd:string" use="required" />
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -602,19 +602,19 @@
 								<xsd:documentation>L2a product date.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="L1Inputs" type="InputInformationL2aType"/>
+						<xsd:element name="L1Inputs" type="InputInformationL2aType" />
 					</xsd:all>
-					<xsd:attribute name="significanceLevel" type="xsd:float" use="optional"/>
+					<xsd:attribute name="significanceLevel" type="xsd:float" use="optional" />
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:simpleType name="calibrationScreenType">
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="none"/>
-			<xsd:enumeration value="geometry"/>
-			<xsd:enumeration value="skp"/>
+			<xsd:enumeration value="none" />
+			<xsd:enumeration value="geometry" />
+			<xsd:enumeration value="skp" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="subsettingRuleType">
@@ -622,8 +622,8 @@
 			<xsd:documentation>Enumeration of available rules for INT subsetting: select three acquisitions from all the ones in input (when input is TOM phase).</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="geometry"/>
-			<xsd:enumeration value="maintain all"/>
+			<xsd:enumeration value="geometry" />
+			<xsd:enumeration value="maintain all" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="operationalModeType">
@@ -631,9 +631,9 @@
 			<xsd:documentation>Enumeration of available rules for INT subsetting: select three acquisitions from all the ones in input (when input is TOM phase).</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="single reference"/>
-			<xsd:enumeration value="multi reference"/>
-			<xsd:enumeration value="insar pair"/>
+			<xsd:enumeration value="single reference" />
+			<xsd:enumeration value="multi reference" />
+			<xsd:enumeration value="insar pair" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="bps_fnfType">
@@ -641,8 +641,8 @@
 			<xsd:documentation>Enumeration of Forest Mask: CFM from FD processor or FNF.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="FNF"/>
-			<xsd:enumeration value="CFM"/>
+			<xsd:enumeration value="FNF" />
+			<xsd:enumeration value="CFM" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:complexType name="minMaxNumType">
@@ -650,9 +650,9 @@
 			<xsd:documentation>Enumeration of min max.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="min" type="xsd:float"/>
-			<xsd:element name="max" type="xsd:float"/>
-			<xsd:element name="num" type="xsd:unsignedShort"/>
+			<xsd:element name="min" type="xsd:float" />
+			<xsd:element name="max" type="xsd:float" />
+			<xsd:element name="num" type="xsd:unsignedShort" />
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:simpleType name="agbIndexingType">
@@ -660,48 +660,48 @@
 			<xsd:documentation>Enumeration of AGB algorithm indexings.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="none"/>
-			<xsd:enumeration value="p"/>
-			<xsd:enumeration value="j"/>
-			<xsd:enumeration value="k"/>
-			<xsd:enumeration value="pj"/>
-			<xsd:enumeration value="pk"/>
-			<xsd:enumeration value="jk"/>
-			<xsd:enumeration value="pjk"/>
+			<xsd:enumeration value="none" />
+			<xsd:enumeration value="p" />
+			<xsd:enumeration value="j" />
+			<xsd:enumeration value="k" />
+			<xsd:enumeration value="pj" />
+			<xsd:enumeration value="pk" />
+			<xsd:enumeration value="jk" />
+			<xsd:enumeration value="pjk" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:complexType name="backscatterLimitsType">
 		<xsd:sequence>
-			<xsd:element name="hh" type="minMaxType"/>
-			<xsd:element name="vh" type="minMaxType"/>
-			<xsd:element name="vv" type="minMaxType"/>
+			<xsd:element name="hh" type="minMaxType" />
+			<xsd:element name="vh" type="minMaxType" />
+			<xsd:element name="vv" type="minMaxType" />
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="pixelRepresentationChoiceType">
 		<xsd:sequence>
 			<xsd:choice>
 				<xsd:sequence>
-					<xsd:element name="FD" type="pixelRepresentationType"/>
-					<xsd:element name="CFM" type="pixelRepresentationType"/>
-					<xsd:element name="probabilityOfChange" type="pixelRepresentationType"/>
-					<xsd:element name="FD_heatMap" type="pixelRepresentationType" minOccurs="0"/>
+					<xsd:element name="FD" type="pixelRepresentationType" />
+					<xsd:element name="CFM" type="pixelRepresentationType" />
+					<xsd:element name="probabilityOfChange" type="pixelRepresentationType" />
+					<xsd:element name="FD_heatMap" type="pixelRepresentationType" minOccurs="0" />
 				</xsd:sequence>
 				<xsd:sequence>
-					<xsd:element name="FH" type="pixelRepresentationType"/>
-					<xsd:element name="Quality" type="pixelRepresentationType"/>
-					<xsd:element name="FH_heatMap" type="pixelRepresentationType" minOccurs="0"/>
+					<xsd:element name="FH" type="pixelRepresentationType" />
+					<xsd:element name="Quality" type="pixelRepresentationType" />
+					<xsd:element name="FH_heatMap" type="pixelRepresentationType" minOccurs="0" />
 				</xsd:sequence>
 				<xsd:sequence>
-					<xsd:element name="GN" type="pixelRepresentationType"/>
+					<xsd:element name="GN" type="pixelRepresentationType" />
 				</xsd:sequence>
 				<xsd:sequence>
-					<xsd:element name="AGB" type="pixelRepresentationType"/>
-					<xsd:element name="AGB_STANDARD_DEVIATION" type="pixelRepresentationType"/>
-					<xsd:element name="AGB_heatMap" type="pixelRepresentationType"/>
+					<xsd:element name="AGB" type="pixelRepresentationType" />
+					<xsd:element name="AGB_STANDARD_DEVIATION" type="pixelRepresentationType" />
+					<xsd:element name="AGB_heatMap" type="pixelRepresentationType" />
 				</xsd:sequence>
 			</xsd:choice>
-			<xsd:element name="BPS_FNF" type="pixelRepresentationType" minOccurs="0"/>
-			<xsd:element name="Acquisition_id_image" type="pixelRepresentationType" minOccurs="0"/>
+			<xsd:element name="BPS_FNF" type="pixelRepresentationType" minOccurs="0" />
+			<xsd:element name="Acquisition_id_image" type="pixelRepresentationType" minOccurs="0" />
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="pixelTypeChoiceType">
