@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="3.7.0">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
 	<xsd:simpleType name="calibrationScreenType">
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="none"/>
-			<xsd:enumeration value="geometry"/>
-			<xsd:enumeration value="skp"/>
+			<xsd:enumeration value="none" />
+			<xsd:enumeration value="geometry" />
+			<xsd:enumeration value="skp" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="subsettingRuleType">
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="geometry"/>
-			<xsd:enumeration value="maintain all"/>
+			<xsd:enumeration value="geometry" />
+			<xsd:enumeration value="maintain all" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="operationalModeType">
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="multi reference"/>
-			<xsd:enumeration value="single reference"/>
-			<xsd:enumeration value="insar pair"/>
+			<xsd:enumeration value="multi reference" />
+			<xsd:enumeration value="single reference" />
+			<xsd:enumeration value="insar pair" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="verticalProfileOptionType">
@@ -26,7 +26,7 @@
 			<xsd:documentation>default profile</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="default profile"/>
+			<xsd:enumeration value="default profile" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="ModelInversionType">
@@ -34,8 +34,8 @@
 			<xsd:documentation>Default profile</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="single"/>
-			<xsd:enumeration value="dual"/>
+			<xsd:enumeration value="single" />
+			<xsd:enumeration value="dual" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="forestHeightAveragingMethodType">
@@ -43,27 +43,27 @@
 			<xsd:documentation>forest height averaging method</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string">
-			<xsd:enumeration value="mean"/>
-			<xsd:enumeration value="median"/>
+			<xsd:enumeration value="mean" />
+			<xsd:enumeration value="median" />
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:complexType name="minMaxNumType">
 		<xsd:sequence>
-			<xsd:element name="min" type="xsd:float"/>
-			<xsd:element name="max" type="xsd:float"/>
-			<xsd:element name="num" type="xsd:unsignedShort"/>
+			<xsd:element name="min" type="xsd:float" />
+			<xsd:element name="max" type="xsd:float" />
+			<xsd:element name="num" type="xsd:unsignedShort" />
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="verticalRangeWithUnitsType">
 		<xsd:sequence>
-			<xsd:element name="min" type="floatWithUnit"/>
-			<xsd:element name="max" type="floatWithUnit"/>
-			<xsd:element name="sampling" type="xsd:unsignedShort"/>
+			<xsd:element name="min" type="floatWithUnit" />
+			<xsd:element name="max" type="floatWithUnit" />
+			<xsd:element name="sampling" type="xsd:unsignedShort" />
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="verticalReflectivityProfileType">
 		<xsd:sequence>
-			<xsd:element name="val" type="xsd:float" maxOccurs="unbounded"/>
+			<xsd:element name="val" type="xsd:float" maxOccurs="unbounded" />
 		</xsd:sequence>
 		<xsd:attribute name="count" type="xsd:unsignedInt" use="required">
 			<xsd:annotation>
@@ -80,14 +80,14 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:extension base="xsd:string">
-							<xsd:attribute name="referenceImage" type="bool" use="required"/>
-							<xsd:attribute name="averageWavenumber" type="xsd:float" use="optional"/>
+							<xsd:attribute name="referenceImage" type="bool" use="required" />
+							<xsd:attribute name="averageWavenumber" type="xsd:float" use="optional" />
 						</xsd:extension>
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="generalType">
 		<xsd:sequence>
@@ -318,7 +318,7 @@
 				<xsd:complexType mixed="false">
 					<xsd:complexContent>
 						<xsd:extension base="minMaxType">
-							<xsd:attribute name="unit"/>
+							<xsd:attribute name="unit" />
 						</xsd:extension>
 					</xsd:complexContent>
 				</xsd:complexType>
@@ -330,7 +330,7 @@
 				<xsd:complexType mixed="false">
 					<xsd:complexContent>
 						<xsd:extension base="minMaxNumType">
-							<xsd:attribute name="unit"/>
+							<xsd:attribute name="unit" />
 						</xsd:extension>
 					</xsd:complexContent>
 				</xsd:complexType>
@@ -342,7 +342,7 @@
 				<xsd:complexType mixed="false">
 					<xsd:complexContent>
 						<xsd:extension base="minMaxNumType">
-							<xsd:attribute name="unit"/>
+							<xsd:attribute name="unit" />
 						</xsd:extension>
 					</xsd:complexContent>
 				</xsd:complexType>
@@ -354,7 +354,7 @@
 				<xsd:complexType mixed="false">
 					<xsd:complexContent>
 						<xsd:extension base="minMaxNumType">
-							<xsd:attribute name="unit"/>
+							<xsd:attribute name="unit" />
 						</xsd:extension>
 					</xsd:complexContent>
 				</xsd:complexType>
@@ -365,7 +365,7 @@
 				</xsd:annotation>
 				<xsd:complexType>
 					<xsd:simpleContent>
-						<xsd:extension base="xsd:float"/>
+						<xsd:extension base="xsd:float" />
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
@@ -375,7 +375,7 @@
 				</xsd:annotation>
 				<xsd:complexType>
 					<xsd:simpleContent>
-						<xsd:extension base="xsd:float"/>
+						<xsd:extension base="xsd:float" />
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
@@ -875,7 +875,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:all>
-		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0"/>
+		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0" />
 	</xsd:complexType>
 	<xsd:element name="auxiliaryL2aProcessingParameters" type="auxiliaryL2aProcessingParametersType">
 		<xsd:annotation>

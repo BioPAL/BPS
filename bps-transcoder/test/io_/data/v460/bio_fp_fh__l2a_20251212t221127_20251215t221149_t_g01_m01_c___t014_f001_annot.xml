@@ -279,8 +279,8 @@
     <modelInversion>dual</modelInversion>
     <spectralDecorrelationCompensationFlag>true</spectralDecorrelationCompensationFlag>
     <SNRDecorrelationCompensation>false</SNRDecorrelationCompensation>
-	<forestMaskingFlag>true</forestMaskingFlag>
-	<PolInSARgroundPhaseCorrectionFlag>true</PolInSARgroundPhaseCorrectionFlag>
+    <forestMaskingFlag>true</forestMaskingFlag>
+    <PolInSARgroundPhaseCorrectionFlag>true</PolInSARgroundPhaseCorrectionFlag>
     <normalisedHeightEstimationRange>
       <min>0.0</min>
       <max>1.0</max>
@@ -303,7 +303,7 @@
     <temporalDecorrelationGroundToVolumeRatio>0.0</temporalDecorrelationGroundToVolumeRatio>
     <residualDecorrelation>0.97</residualDecorrelation>
     <productResolution units="m">200.0</productResolution>
-	<coherenceEstimationResolutionFactor>2</coherenceEstimationResolutionFactor>
+    <coherenceEstimationResolutionFactor>2</coherenceEstimationResolutionFactor>
     <uncertaintyValidvaluesLimits>
       <min>0.0</min>
       <max>100.0</max>
@@ -321,7 +321,7 @@
       <max>0.14</max>
     </sixDaysPairVerticalWavenumberLimits>
     <lowerHeightLimit units="m">0.0</lowerHeightLimit>
-	<forestHeightAveragingMethod>mean</forestHeightAveragingMethod>
+    <forestHeightAveragingMethod>mean</forestHeightAveragingMethod>
     <upsamplingFactor>1</upsamplingFactor>
     <compressionOptions>
       <MDS>

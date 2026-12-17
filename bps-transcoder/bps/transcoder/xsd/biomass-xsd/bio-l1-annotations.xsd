@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
 	<xsd:complexType name="polarisationListType">
 		<xsd:sequence>
 			<xsd:element name="polarisation" type="polarisationType" minOccurs="1" maxOccurs="4">
@@ -9,7 +9,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="acquisitionInformationType">
 		<xsd:sequence>
@@ -105,7 +105,8 @@
 			</xsd:element>
 			<xsd:element name="productComposition" type="productCompositionType">
 				<xsd:annotation>
-					<xsd:documentation>Product composition indicator, where the valid values are: “Nominal”, to indicate a framed product of nominal length; “Merged”, if the product is resulting from the merging of a “short” frame with the contiguous one; “Partial”, if the product length is not nominal, but it is not merged to a contiguous one since it is “long enough”; “Incomplete”, if the product length is not nominal due to contingency (e.g., data loss); “Not Framed”, if the product is not framed, i.e., as long as input L0 one.</xsd:documentation>
+					<xsd:documentation>Product composition indicator, where the valid values are: “Nominal”, to indicate a framed product of nominal length; “Merged”, if the product is resulting from the merging of a “short” frame with the contiguous one; “Partial”, if the product length is not nominal, but it is not merged to a contiguous one since it is “long enough”; “Incomplete”, if the product length is not nominal due to contingency (e.g., data loss); “Not Framed”, if the product is not
+						framed, i.e., as long as input L0 one.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -260,7 +261,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="lastLineSensingTimeListType">
 		<xsd:sequence>
@@ -270,7 +271,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="swpListType">
 		<xsd:sequence>
@@ -516,7 +517,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rawDataStatisticsListType">
 		<xsd:sequence>
@@ -526,7 +527,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="powerRatioType">
 		<xsd:sequence>
@@ -550,7 +551,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 		<xsd:attribute name="count" type="xsd:unsignedInt" use="required">
 			<xsd:annotation>
 				<xsd:documentation>Number of in/out-of-band power ratio measurements for the current polarisation within the list.</xsd:documentation>
@@ -565,7 +566,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rawDataAnalysisType">
 		<xsd:sequence>
@@ -633,7 +634,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="noiseGainListType">
 		<xsd:sequence>
@@ -643,7 +644,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="processingParametersType">
 		<xsd:sequence>
@@ -996,7 +997,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 		<xsd:attribute name="count" type="xsd:unsignedInt" use="required">
 			<xsd:annotation>
 				<xsd:documentation>Number of internal calibration sequences for the current polarisation within the list.</xsd:documentation>
@@ -1011,7 +1012,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="noiseSequenceType">
 		<xsd:sequence>
@@ -1040,7 +1041,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 		<xsd:attribute name="count" type="xsd:unsignedInt" use="required">
 			<xsd:annotation>
 				<xsd:documentation>Number of noise sequences for the current polarisation within the list.</xsd:documentation>
@@ -1055,7 +1056,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="internalCalibrationType">
 		<xsd:sequence>
@@ -1104,7 +1105,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rfiTMReportListType">
 		<xsd:sequence>
@@ -1114,7 +1115,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rfiIsolatedFMReportType">
 		<xsd:sequence>
@@ -1134,7 +1135,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rfiIsolatedFMReportListType">
 		<xsd:sequence>
@@ -1144,7 +1145,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rfiPersistentFMReportType">
 		<xsd:sequence>
@@ -1164,7 +1165,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rfiPersistentFMReportListType">
 		<xsd:sequence>
@@ -1174,7 +1175,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rfiMitigationType">
 		<xsd:sequence>
@@ -1289,7 +1290,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="radiometricCalibrationType">
 		<xsd:sequence>
@@ -1485,7 +1486,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="polarisation" type="polarisationType" use="required"/>
+		<xsd:attribute name="polarisation" type="polarisationType" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="qualityParametersListType">
 		<xsd:sequence>
@@ -1495,7 +1496,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="qualityType">
 		<xsd:sequence>

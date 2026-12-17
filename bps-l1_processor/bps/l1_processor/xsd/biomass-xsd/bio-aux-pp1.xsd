@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="3.7.0">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
 	<xsd:complexType name="parcProcessingType">
 		<xsd:sequence>
 			<xsd:element name="parcROISamples" type="xsd:unsignedInt">
@@ -34,8 +34,8 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
-							<xsd:maxInclusive value="10.0"/>
+							<xsd:minInclusive value="0.0" />
+							<xsd:maxInclusive value="10.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -80,7 +80,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -90,7 +90,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -197,7 +197,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -207,7 +207,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -217,7 +217,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -266,9 +266,9 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:string">
-						<xsd:enumeration value="Enabled"/>
-						<xsd:enumeration value="Disabled"/>
-						<xsd:enumeration value="MaskBased"/>
+						<xsd:enumeration value="Enabled" />
+						<xsd:enumeration value="Disabled" />
+						<xsd:enumeration value="MaskBased" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -337,7 +337,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -347,7 +347,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -357,7 +357,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -368,15 +368,16 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
-							<xsd:maxInclusive value="3.1415"/>
+							<xsd:minInclusive value="0.0" />
+							<xsd:maxInclusive value="3.1415" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
 			<xsd:element name="maxInvalidDriftFraction" type="floatNormalizedPercentage">
 				<xsd:annotation>
-					<xsd:documentation>Maximum number of invalid drift values allowed, expressed as a normalized fraction of the total number of drifts. If the percentage of the invalid drifts does not exceed this value, then the invalid drifts will be discarded and only the valid ones will be further used in the processing. Otherwise, all the calculated drift values will be discarded and replaced with the corresponding model values. Used only in case internalCalibrationSource is set to Extracted.</xsd:documentation>
+					<xsd:documentation>Maximum number of invalid drift values allowed, expressed as a normalized fraction of the total number of drifts. If the percentage of the invalid drifts does not exceed this value, then the invalid drifts will be discarded and only the valid ones will be further used in the processing. Otherwise, all the calculated drift values will be discarded and replaced with the corresponding model values. Used only in case internalCalibrationSource is set to
+						Extracted.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -395,7 +396,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="doubleWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -417,7 +418,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -432,7 +433,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="rangeCompressionType">
 		<xsd:sequence>
@@ -487,7 +488,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -499,7 +500,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -530,8 +531,8 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="-90"/>
-							<xsd:maxInclusive value="90"/>
+							<xsd:minInclusive value="-90" />
+							<xsd:maxInclusive value="90" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -543,8 +544,8 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="-90"/>
-							<xsd:maxInclusive value="90"/>
+							<xsd:minInclusive value="-90" />
+							<xsd:maxInclusive value="90" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -600,7 +601,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -621,8 +622,8 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:string">
-						<xsd:enumeration value="FIR"/>
-						<xsd:enumeration value="SINC"/>
+						<xsd:enumeration value="FIR" />
+						<xsd:enumeration value="SINC" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -633,7 +634,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -659,13 +660,13 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithPolarisation">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="calibrationConstantListType">
 		<xsd:sequence>
@@ -676,13 +677,13 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithPolarisation">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="radiometricCalibrationType">
 		<xsd:sequence>
@@ -698,7 +699,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -773,7 +774,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -785,8 +786,8 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
-							<xsd:maxInclusive value="90.0"/>
+							<xsd:minInclusive value="0.0" />
+							<xsd:maxInclusive value="90.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -798,7 +799,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -810,7 +811,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -925,7 +926,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="0.0"/>
+						<xsd:minInclusive value="0.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -960,7 +961,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -971,7 +972,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -986,7 +987,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -996,7 +997,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1010,7 +1011,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="multilookType">
 		<xsd:sequence>
@@ -1040,13 +1041,13 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithPolarisation">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="thermalDenoisingType">
 		<xsd:sequence>
@@ -1086,7 +1087,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -1103,7 +1104,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -1114,7 +1115,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1124,7 +1125,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1139,13 +1140,13 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="unsignedIntWithGroup">
-							<xsd:minInclusive value="1"/>
+							<xsd:minInclusive value="1" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="qlAbsoluteScalingFactorListType">
 		<xsd:sequence>
@@ -1156,13 +1157,13 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithChannel">
-							<xsd:minInclusive value="0.0"/>
+							<xsd:minInclusive value="0.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="l1ProductExportType">
 		<xsd:sequence>
@@ -1197,7 +1198,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:float">
-						<xsd:minInclusive value="-1.0"/>
+						<xsd:minInclusive value="-1.0" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1218,7 +1219,7 @@
 				<xsd:complexType>
 					<xsd:simpleContent>
 						<xsd:restriction base="floatWithUnit">
-							<xsd:minInclusive value="-1.0"/>
+							<xsd:minInclusive value="-1.0" />
 						</xsd:restriction>
 					</xsd:simpleContent>
 				</xsd:complexType>
@@ -1239,7 +1240,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1259,7 +1260,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1284,7 +1285,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1294,7 +1295,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1304,7 +1305,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1314,7 +1315,7 @@
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="xsd:unsignedInt">
-						<xsd:minInclusive value="1"/>
+						<xsd:minInclusive value="1" />
 					</xsd:restriction>
 				</xsd:simpleType>
 			</xsd:element>
@@ -1427,7 +1428,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="count" type="xsd:unsignedInt" use="required"/>
+		<xsd:attribute name="count" type="xsd:unsignedInt" use="required" />
 	</xsd:complexType>
 	<xsd:complexType name="auxiliaryL1ProcessingParametersType">
 		<xsd:sequence>
@@ -1437,7 +1438,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-        <xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0"/>
+		<xsd:attribute name="schemaVersion" type="xsd:token" use="required" fixed="3.7.0" />
 	</xsd:complexType>
 	<xsd:element name="auxiliaryL1ProcessingParameters" type="auxiliaryL1ProcessingParametersType">
 		<xsd:annotation>

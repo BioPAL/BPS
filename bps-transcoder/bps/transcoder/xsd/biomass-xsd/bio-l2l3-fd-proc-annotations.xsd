@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified">
-	<xsd:include schemaLocation="./bio-common-types.xsd"/>
-	<xsd:include schemaLocation="./bio-l2l3-common-annotations.xsd"/>
+	<xsd:include schemaLocation="./bio-common-types.xsd" />
+	<xsd:include schemaLocation="./bio-l2l3-common-annotations.xsd" />
 	<xsd:complexType name="processingParametersL2aType">
 		<xsd:sequence>
 			<xsd:element name="processorVersion" type="xsd:string">
