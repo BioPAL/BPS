@@ -31,7 +31,7 @@
 
 # ---- Shared libraries (technical: R. Piantanida) ----------------------------
 /bps-common/                            @matteoaletti
-/bps-task-tables/                       @matteoaletti
+/bps-task-tables/                       @rpiantanida
 /bps-transcoder/                        @matteoaletti
 
 # ---- L1 processors (scientific: S. Tebaldini) -------------------------------
@@ -42,17 +42,17 @@
 /bps-l1_processor/                      @matteoaletti
 
 # ---- L2 processors -----------------------------------------------------------
-/bps-l2a_processor/                     @matteoaletti
-/bps-l2b_agb_processor/                 @matteoaletti
-/bps-l2b_fd_processor/                  @matteoaletti
-/bps-l2b_fh_processor/                  @matteoaletti
+/bps-l2a_processor/                     @emanuelegiorgi
+/bps-l2b_agb_processor/                 @emanuelegiorgi
+/bps-l2b_fd_processor/                  @emanuelegiorgi
+/bps-l2b_fh_processor/                  @emanuelegiorgi
 
 # ---- Stack processors --------------------------------------------------------
-/bps-stack_binaries/                    @matteoaletti
-/bps-stack_cal_processor/               @matteoaletti
-/bps-stack_coreg_processor/             @matteoaletti
-/bps-stack_pre_processor/               @matteoaletti
-/bps-stack_processor/                   @matteoaletti
+/bps-stack_binaries/                    @federicoboniardi
+/bps-stack_cal_processor/               @federicoboniardi
+/bps-stack_coreg_processor/             @federicoboniardi
+/bps-stack_pre_processor/               @federicoboniardi
+/bps-stack_processor/                   @federicoboniardi
 
 # ---- Container / packaging ---------------------------------------------------
 /bps-dockerfiles/                       @matteoaletti
@@ -68,9 +68,9 @@
 /tests/heavy/                           @matteoaletti
 
 # ---- Documentation -----------------------------------------------------------
-/README.md                              @matteoaletti
-/CREDITS.md                             @matteoaletti
-/LICENSE.md                             @yreyricord
+/README.md                              @rpiantanida
+/CREDITS.md                             @rpiantanida
+/LICENSE.md                             @rpiantanida
 /docs/                                  @yreyricord
 
 # ---- Scripts & schemas -------------------------------------------------------
